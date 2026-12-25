@@ -2,106 +2,258 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#ffffff">
 <title>EHA Workgroup Monitoring</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#f3f6fb;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e4eaf2;--nav:#101827;--blue:#2457d6;--green:#16845b;--red:#cf3948;--amber:#bd7900;--shadow:0 8px 28px #1b2b4510}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,Arial,sans-serif}
-header{background:var(--nav);color:#fff;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
-.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:#aebbd0;font-weight:500;letter-spacing:0;font-size:11px}.headright{display:flex;gap:8px;align-items:center}.pill{border:1px solid #ffffff35;border-radius:99px;padding:6px 10px;font-size:12px;color:#dbe5f5}
-main{max-width:1600px;margin:auto;padding:20px}.toolbar,.stats,.layout,.reports{display:grid;gap:12px}.toolbar{grid-template-columns:repeat(4,minmax(130px,1fr)) auto;align-items:end;background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
-label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
-input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
-button{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}button.secondary{background:#edf2fa;color:#27364d}button.danger{background:#fff0f1;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
-.stats{grid-template-columns:repeat(5,1fr);margin:14px 0}.stat{background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:12px}.stat strong{display:block;font-size:25px}.stat span{color:var(--muted);font-size:12px}
-.layout{grid-template-columns:260px minmax(0,1fr);align-items:start}.side,.board,.reportbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
-.sectiontitle{font-weight:800;margin:0 0 10px}.sub{color:var(--muted);font-size:12px}.person-list{display:flex;flex-direction:column;gap:7px;min-height:70px}
-.person{background:#f7f9fc;border:1px solid #e6ebf3;border-radius:9px;padding:9px;display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:grab;user-select:none}
-.person:active{cursor:grabbing}.person small{display:block;color:var(--muted);font-size:11px}.person .tag{font-size:10px;color:#52627a;background:#e9eef6;border-radius:20px;padding:3px 6px}
-.boardtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}.groups{display:grid;grid-template-columns:repeat(3,minmax(210px,1fr));gap:10px}
-.group{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;min-height:170px}.grouphead{padding:10px 11px;background:#f7f9fc;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-weight:800}
-.count{font-size:11px;color:#52627a;background:#e9eef6;padding:3px 7px;border-radius:20px}.dropzone{padding:9px;min-height:115px;display:flex;flex-direction:column;gap:7px}.dropzone.over{background:#edf4ff;outline:2px dashed #6e94e9;outline-offset:-4px}
-.group.status .grouphead{background:#fff8e8}.group.absent .grouphead{background:#fff0f1}
-.person.breaking{border-color:#e8b84d;background:#fffaf0}.timer{font-weight:800;color:#9a6200;font-variant-numeric:tabular-nums}.timer.overdue{color:var(--red)}
-.inline-actions{display:flex;gap:5px;align-items:center}.mini{font-size:10px;padding:5px 7px;border-radius:7px}
-.notice{padding:10px 12px;border-radius:9px;margin:12px 0;background:#eaf2ff;color:#234b9e}.notice.error{background:#fff0f1;color:#a52635}.notice.warn{background:#fff6df;color:#875600}
-.tabs{display:flex;gap:7px;margin:16px 0}.tabs button{background:#e8edf5;color:#34435a}.tabs button.active{background:var(--nav);color:#fff}
-.hidden{display:none!important}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-size:10px;text-transform:uppercase}
-.empty{color:#9aa6b7;text-align:center;padding:20px;font-size:12px}.muted{color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
-@media(max-width:1000px){.groups{grid-template-columns:repeat(2,minmax(190px,1fr))}.layout{grid-template-columns:1fr}.toolbar{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){main{padding:10px}.groups{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header{padding:13px}.toolbar{grid-template-columns:1fr 1fr}.headright .pill{display:none}}
+:root{--bg:#f8f9fa;--panel:#fff;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--blue-soft:#e8f0fe;--red:#d93025;--amber:#b06000;--shadow:0 1px 2px #3c40434d,0 1px 3px 1px #3c404326}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:13px/1.35 Roboto,system-ui,Arial,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.hidden{display:none!important}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:16px;font-weight:500}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.headright{display:flex;gap:6px;align-items:center}
+.pill{border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}
+input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:0}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px}
+button{font:inherit;font-weight:500;border:0;border-radius:18px;background:var(--blue);color:#fff;padding:8px 16px;cursor:pointer;white-space:nowrap}
+button:hover{box-shadow:var(--shadow)}button:disabled{opacity:.5}
+button.text{background:transparent;color:var(--blue)}button.outline{background:#fff;color:var(--blue);border:1px solid var(--line)}
+button.wa{background:#137333}
+#loginPanel{width:min(360px,92vw);margin:8vh auto;background:var(--panel);border-radius:10px;box-shadow:var(--shadow);padding:24px}
+#loginPanel h2{margin:0;font-weight:400}#loginPanel input,#loginPanel button{width:100%}#loginBtn{margin-top:16px}
+.sub{color:var(--muted);font-size:12px}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 10px 10px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toolbar #search{flex:1;min-width:120px}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{display:flex}.tabs button{background:transparent;color:var(--muted);border-radius:0;border-bottom:3px solid transparent;padding:6px 14px}.tabs button:hover{box-shadow:none}
+.tabs button.active{color:var(--blue);border-bottom-color:var(--blue)}
+.stats{display:flex;gap:6px;flex-wrap:wrap}.stats .pill b{color:var(--ink);font-size:14px;margin-right:3px}
+.notice{padding:7px 12px;border-radius:6px;background:#fce8e6;color:#a50e0e}
+section{flex:1;min-height:0}
+#workTab{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr) minmax(220px,300px);grid-template-rows:minmax(0,1fr);gap:8px}
+.card{background:var(--panel);border-radius:10px;box-shadow:var(--shadow);min-height:0;min-width:0;display:flex;flex-direction:column}
+.cardhead{padding:8px 12px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.count{font-size:11px;font-weight:500;background:#ffffffd0;border:1px solid #0000001a;border-radius:20px;padding:0 7px;min-width:24px;text-align:center}
+.col{display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0}
+/* kotak = area drop; --c warna pastel, --d warna aksen */
+.zone{background:var(--c,#fff);border-radius:8px;transition:box-shadow .12s,transform .12s;min-height:0;min-width:0}
+.zone.over{box-shadow:inset 0 0 0 2px var(--d,var(--blue)),var(--shadow);transform:scale(1.008)}
+body.picking .zone{cursor:pointer}body.picking .zone:not(.over){box-shadow:inset 0 0 0 1px var(--d,var(--blue))}
+.row{flex:1 1 0;display:flex;align-items:stretch;border-left:5px solid var(--d)}
+.row .title{width:128px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px 8px;font-weight:500}
+.list{flex:1;min-width:0;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;gap:4px;align-content:safe center;padding:3px 6px}
+.box{display:flex;flex-direction:column;border-top:4px solid var(--d)}
+.box .title{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;font-weight:500}
+.box .list{align-content:flex-start}
+#absentGrid{flex:3 1 0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:5px;min-height:0}
+#breakWrap{flex:2 1 0;display:flex;flex-direction:column;min-height:0}#breakWrap>.zone{flex:1}
+.side-label{font-weight:500;color:var(--muted);padding:0 2px}
+#pool{--c:#fff;--d:#1a73e8;flex:1;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-content:stretch;padding:4px 8px 8px}
+.person{background:#fff;border:1px solid #0000001f;border-radius:16px;padding:3px 10px;display:flex;align-items:center;gap:6px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;max-width:100%}
+.person .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.person:hover{box-shadow:var(--shadow)}
+#pool .person{border-radius:8px;padding:5px 10px;flex-direction:column;align-items:flex-start;gap:0;flex:none}
+.person small{color:var(--muted);font-size:11px}
+.person.selected{outline:2px solid var(--blue);background:var(--blue-soft)}
+.person.saving{border-style:dashed}
+.person.dim{opacity:.25}
+.person.source{opacity:.3}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 6px 16px #3c404355;cursor:grabbing;margin:0}
+body.dragging,body.dragging *{cursor:grabbing!important}
+.timer{font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums}.timer.overdue{color:var(--red)}
+.back{padding:1px 8px;font-size:11px;border-radius:10px}
+.empty{color:#80868b;font-size:11px;margin:auto}
+.panel{height:100%;overflow:auto;padding:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 16px;border-radius:6px;max-width:92vw;z-index:60}
+/* layar laptop pendek */
+@media(min-width:761px) and (max-height:760px){
+ header{padding:4px 14px}.brand small{display:none}#app{padding:5px 8px 6px;gap:5px}input,select{padding:4px 8px}button{padding:5px 12px}
+ .col{gap:3px}.person{padding:1px 8px;font-size:12px}.list{padding:1px 4px;gap:3px}.tabs button{padding:3px 12px}
+}
+@media(max-width:1100px) and (min-width:761px){#workTab{grid-template-columns:180px minmax(0,1fr) 220px}.row .title{width:104px;font-size:12px}}
+/* HP: tetap satu layar, daftar nama di atas */
+@media(max-width:760px){
+ header{padding:5px 10px}.brand{font-size:13px}.brand small,#userLabel{display:none}
+ #app{padding:5px;gap:5px}.toolbar{display:grid;grid-template-columns:1fr 1fr auto auto;gap:4px}.toolbar #search{grid-column:1/3;min-width:0}
+ input,select{padding:4px 6px}button{padding:5px 10px}.stats{gap:3px}.stats .pill{padding:1px 7px;font-size:11px}.tabs button{padding:3px 10px}
+ #workTab{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,22%) minmax(0,1fr);gap:5px}
+ #poolCard{grid-column:1/3}#pool{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
+ .cardhead{padding:3px 8px}.col{gap:3px}
+ .row{flex-direction:column;border-left-width:4px}.row .title{width:auto;font-size:10px;line-height:1.2;padding:0 6px}.row .count{line-height:1.2}
+ .box .title{font-size:11px;padding:1px 6px}.side-label{display:none}
+ .person{font-size:11px;padding:1px 7px}#pool .person{padding:2px 8px}#pool .person small{display:none}
+ .list{padding:1px 4px;gap:3px;align-content:flex-start}.empty{display:none}
+ .row .person{max-width:calc(50% - 2px);padding:1px 5px}.box .person{flex-wrap:wrap;row-gap:0}
+ #absentGrid{grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:3px}
+}
 </style>
 </head>
 <body>
-<header><div class="brand">EHA WORKGROUP MONITORING<small>TAMALANREA DISTRIBUTION CENTER</small></div><div class="headright"><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
+<header><div class="brand">EHA Workgroup Monitoring<small>Tamalanrea Distribution Center</small></div><div class="headright"><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
 <main>
-<div id="loginPanel" class="side" style="max-width:420px;margin:35px auto">
-<h2 style="margin-top:0">Login Operasional</h2><p class="sub">Masuk menggunakan akun yang dibuat oleh Owner di tab USERS.</p>
-<label>Username</label><input id="username" autocomplete="username" placeholder="contoh: admin">
-<label style="margin-top:10px">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN akun">
-<button id="loginBtn" style="width:100%;margin-top:14px" onclick="login()">Masuk</button><div id="loginMsg" class="sub" style="margin-top:10px"></div>
-</div>
+<form id="loginPanel">
+<h2>Login Operasional</h2><p class="sub">Masuk menggunakan akun yang dibuat oleh Owner di tab USERS.</p>
+<label for="username">Username</label><input id="username" autocomplete="username" placeholder="contoh: admin">
+<label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN akun">
+<button id="loginBtn">Masuk</button><div id="loginMsg" class="sub" style="margin-top:10px"></div>
+</form>
 <div id="app" class="hidden">
 <div class="toolbar">
-<div><label>Tanggal schedule</label><input type="date" id="workDate"></div>
-<div><label>Shift</label><select id="shift"><option value="1">Shift 1 · 08.00–17.00</option><option value="2">Shift 2 · 15.00–00.00</option><option value="3">Shift 3 · 23.00–08.00</option></select></div>
-<div><label>Filter nama / Ops ID</label><input id="search" placeholder="Cari karyawan..."></div>
-<div><label>Status sinkronisasi</label><div class="pill" style="display:inline-block;color:#345;padding:9px 10px;border-color:#dce4ef" id="syncText">Menunggu data</div></div>
-<div class="inline-actions"><button onclick="loadBoard()">Muat Jadwal</button><button class="secondary" onclick="logout()">Keluar</button></div>
+<input type="date" id="workDate" aria-label="Tanggal schedule">
+<select id="shift" aria-label="Shift"><option value="1">Shift 1 · 08.00–17.00</option><option value="2">Shift 2 · 15.00–00.00</option><option value="3">Shift 3 · 23.00–08.00</option></select>
+<input id="search" placeholder="Cari nama / Ops ID...">
+<button id="reloadBtn" type="button">Muat</button><button id="logoutBtn" type="button" class="text">Keluar</button>
+</div>
+<div class="bar2">
+<nav class="tabs"><button class="active" data-tab="work">Papan</button><button data-tab="report">Laporan</button><button data-tab="history">Riwayat</button></nav>
+<div class="stats">
+<span class="pill"><b id="sSchedule">0</b>Terjadwal</span><span class="pill"><b id="sPresent">0</b>Hadir</span><span class="pill"><b id="sAbsent">0</b>Tidak hadir</span><span class="pill"><b id="sBreak">0</b>Istirahat</span><span class="pill"><b id="sUnassigned">0</b>Belum</span><span class="pill" id="syncText">Menunggu data</span>
+</div>
 </div>
 <div id="notice" class="notice hidden"></div>
-<div class="stats">
-<div class="stat"><strong id="sSchedule">0</strong><span>Terjadwal</span></div><div class="stat"><strong id="sPresent">0</strong><span>Hadir / dialokasikan</span></div><div class="stat"><strong id="sAbsent">0</strong><span>Tidak hadir</span></div><div class="stat"><strong id="sBreak">0</strong><span>Istirahat</span></div><div class="stat"><strong id="sUnassigned">0</strong><span>Belum dialokasikan</span></div>
-</div>
-<div class="tabs"><button class="active" data-tab="work" onclick="showTab('work',this)">Workgroup</button><button data-tab="report" onclick="showTab('report',this)">Laporan</button><button data-tab="history" onclick="showTab('history',this)">Riwayat Aktivitas</button></div>
 <section id="workTab">
-<div class="layout">
-<aside class="side"><h3 class="sectiontitle">Belum Dialokasikan</h3><p class="sub">Tarik nama ke kelompok kerja, Istirahat, atau Tidak Hadir.</p><div id="unassigned" class="person-list dropzone" data-zone="UNASSIGNED"></div></aside>
-<div class="board"><div class="boardtop"><div><h3 class="sectiontitle" style="margin:0">Pembagian Personel</h3><span class="sub">Drag nama ke area tujuan. Perubahan tersimpan ke database.</span></div><span class="pill" style="color:#42536b;border-color:#dce4ef" id="lastUpdate">—</span></div><div id="groups" class="groups"></div></div>
-</div>
+<div class="card" id="poolCard"><div class="cardhead">Nama Karyawan <span class="count" id="poolCount">0</span></div><div id="pool" class="zone list" data-zone="UNASSIGNED"></div></div>
+<div class="col" id="groups"></div>
+<div class="col"><div class="side-label">Tidak Hadir</div><div id="absentGrid"></div><div id="breakWrap"></div></div>
 </section>
-<section id="reportTab" class="hidden"><div class="reportbox"><div class="boardtop"><h3 class="sectiontitle">Laporan Shift</h3><button onclick="exportReport()">Unduh CSV</button></div><div class="tablewrap"><table><thead><tr><th>Kelompok</th><th>Jumlah</th><th>Nama</th></tr></thead><tbody id="reportRows"></tbody></table></div><h3 class="sectiontitle" style="margin-top:20px">Ringkasan Istirahat</h3><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Kelompok asal</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Status</th></tr></thead><tbody id="breakRows"></tbody></table></div></div></section>
-<section id="historyTab" class="hidden"><div class="reportbox"><h3 class="sectiontitle">Riwayat Aktivitas</h3><div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Karyawan</th><th>Aksi</th><th>Dari</th><th>Ke</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></section>
+<section id="reportTab" class="card hidden"><div class="panel">
+<div class="actions"><button id="waBtn" class="wa" type="button">Bagikan ke WhatsApp</button><button id="copyBtn" class="outline" type="button">Salin teks</button><button id="csvBtn" class="outline" type="button">Unduh CSV</button></div>
+<table><thead><tr><th>Kelompok</th><th>Jumlah</th><th>Nama</th></tr></thead><tbody id="reportRows"></tbody></table>
+<h3>Ringkasan Istirahat</h3><table><thead><tr><th>Nama</th><th>Kelompok asal</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Status</th></tr></thead><tbody id="breakRows"></tbody></table>
+</div></section>
+<section id="historyTab" class="card hidden"><div class="panel"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Karyawan</th><th>Aksi</th><th>Dari</th><th>Ke</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
 </div>
-</main><footer>EHA Workgroup Monitoring · v1.0 · Database operasional terpisah dari schedule sumber</footer>
+</main>
+<div id="toast" class="hidden" role="status"></div>
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbwSXngc5VwAMU5LBaN5QlgrrTBr-k0zVXsaNny1DgVxdK_muBP4xN4ZsefVAlPkVCKXNA/exec";
-const GROUPS = ["Shift Lead","PIC EHA","Admin EHA","PIC Floor","Central EHA","Decentral IN","Decentral OUT","Decentral HV","Decentral Bulky","Decentral Bag","Mobile EHA"];
-const BREAK_GROUP="Istirahat", ABSENT_GROUP="Tidak Hadir", UNASSIGNED="UNASSIGNED";
-let token="",username="",role="",people=[],events=[],breaks=[],poller=null,dragId=null;
+const GROUPS=["Shift Lead","PIC EHA","Admin EHA","PIC Floor","Central EHA","Decentral IN","Decentral OUT","Decentral HV","Decentral Bulky","Decentral Bag","Mobile EHA"];
+const REASONS=["Cuti","Sakit","Izin","Tanpa Ket"];
+const BREAK_GROUP="Istirahat",ABSENT_GROUP="Tidak Hadir",UNASSIGNED="UNASSIGNED",LIMIT_MS=60*60000;
+// [pastel, aksen]
+const COLORS={"Shift Lead":["#e8f0fe","#5e8ee8"],"PIC EHA":["#f3e8fd","#a875d6"],"Admin EHA":["#fde7f3","#d96ba8"],"PIC Floor":["#fce8e6","#e57368"],"Central EHA":["#feefe3","#ee9b55"],"Decentral IN":["#fef7e0","#d9ac2b"],"Decentral OUT":["#f1f8e1","#93b23c"],"Decentral HV":["#e6f4ea","#53a86b"],"Decentral Bulky":["#e0f5f1","#38a895"],"Decentral Bag":["#e1f5fb","#3ba4c7"],"Mobile EHA":["#eae8fb","#8279d1"],
+"Cuti":["#e3f2fd","#4a9bd8"],"Sakit":["#fde8ec","#dd6b83"],"Izin":["#fff4d6","#d39b22"],"Tanpa Ket":["#eceff1","#78909c"],"Istirahat":["#fff0e0","#e08a3c"]};
 const $=id=>document.getElementById(id);
-function jsonp(params){return new Promise((resolve,reject)=>{const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);const s=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("Koneksi API timeout"));},18000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();d.ok?resolve(d):reject(new Error(d.error||"API error"))};s.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi Apps Script"))};params.callback=cb;s.src=API_URL+"?"+new URLSearchParams(params).toString();document.body.appendChild(s)})}
-async function api(action,data={}){return jsonp({action,token,...data})}
-function msg(text,type=""){const n=$("notice");n.textContent=text;n.className="notice "+type;n.classList.remove("hidden")}
-function hideMsg(){$("notice").classList.add("hidden")}
-function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
-async function login(){try{$("loginBtn").disabled=true;$("loginMsg").textContent="Memeriksa akun...";const r=await jsonp({action:"login",username:$("username").value.trim(),pin:$("pin").value});token=r.token;username=r.username;role=r.role;$("userLabel").textContent=username+" · "+role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("workDate").value=todayLocal();$("connection").textContent="Terhubung";await loadBoard();startPolling()}catch(e){$("loginMsg").textContent=e.message}finally{$("loginBtn").disabled=false}}
-function logout(){token="";clearInterval(poller);$("app").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("connection").textContent="Belum terhubung"}
-async function loadBoard(){if(!token)return;hideMsg();$("syncText").textContent="Memuat...";try{const r=await api("getBoard",{date:$("workDate").value,shift:$("shift").value});people=r.people;events=r.events||[];breaks=r.breaks||[];render();$("syncText").textContent="Sinkron "+new Date().toLocaleTimeString("id-ID");$("lastUpdate").textContent="Update "+new Date().toLocaleTimeString("id-ID");$("connection").textContent="Online"}catch(e){msg(e.message,"error");$("connection").textContent="Gangguan API"}}
-function startPolling(){clearInterval(poller);poller=setInterval(loadBoard,7000)}
-function showTab(tab,btn){["work","report","history"].forEach(x=>$(x+"Tab").classList.toggle("hidden",x!==tab));document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b===btn));if(tab==="report")renderReport();if(tab==="history")renderHistory()}
-function personCard(p){const isBreak=p.currentGroup===BREAK_GROUP;const elapsed=isBreak?Math.max(0,Date.now()-new Date(p.breakStart).getTime()):0;const mins=Math.floor(elapsed/60000),over=mins>=60;const div=document.createElement("div");div.className="person"+(isBreak?" breaking":"");div.draggable=true;div.dataset.id=p.employeeId;div.addEventListener("dragstart",e=>{dragId=p.employeeId;e.dataTransfer.setData("text/plain",p.employeeId)});div.innerHTML=`<div><b>${esc(p.name)}</b><small>${esc(p.employeeId)} · ${esc(p.team||"Tim —")}${p.absenceReason?" · "+esc(p.absenceReason):""}</small></div><div class="inline-actions">${isBreak?`<span class="timer ${over?"overdue":""}" data-start="${esc(p.breakStart)}">${fmt(elapsed)}</span>`:`<span class="tag">${esc(p.currentGroup===UNASSIGNED?"Belum":p.currentGroup)}</span>`}</div>`;return div}
-function zone(title,key,cls=""){const box=document.createElement("div");box.className="group "+cls;box.innerHTML=`<div class="grouphead"><span>${title}</span><span class="count" id="count_${key}">0</span></div><div class="dropzone" data-zone="${key}"></div>`;const dz=box.querySelector(".dropzone");dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});dz.addEventListener("dragleave",()=>dz.classList.remove("over"));dz.addEventListener("drop",async e=>{e.preventDefault();dz.classList.remove("over");const id=e.dataTransfer.getData("text/plain")||dragId;if(id)await movePerson(id,key)});return box}
-function render(){const q=$("search").value.toLowerCase();const list=people.filter(p=>(p.name+" "+p.employeeId).toLowerCase().includes(q));$("unassigned").innerHTML="";const groups=$("groups");groups.innerHTML="";const un=list.filter(p=>p.currentGroup===UNASSIGNED);un.forEach(p=>$("unassigned").appendChild(personCard(p)));
-$("unassigned").ondragover=e=>{e.preventDefault();$("unassigned").classList.add("over")};
-$("unassigned").ondragleave=()=> $("unassigned").classList.remove("over");
-$("unassigned").ondrop=async e=>{e.preventDefault();$("unassigned").classList.remove("over");const id=e.dataTransfer.getData("text/plain")||dragId;if(id)await movePerson(id,UNASSIGNED)};$("sSchedule").textContent=people.length;$("sPresent").textContent=people.filter(p=>p.currentGroup!==UNASSIGNED&&p.currentGroup!==ABSENT_GROUP).length;$("sAbsent").textContent=people.filter(p=>p.currentGroup===ABSENT_GROUP).length;$("sBreak").textContent=people.filter(p=>p.currentGroup===BREAK_GROUP).length;$("sUnassigned").textContent=un.length;
-GROUPS.forEach(g=>groups.appendChild(zone(g,g)));groups.appendChild(zone("Istirahat",BREAK_GROUP,"status"));groups.appendChild(zone("Tidak Hadir",ABSENT_GROUP,"absent"));
-people.forEach(p=>{if(p.currentGroup===UNASSIGNED)return;const z=document.querySelector(`[data-zone="${CSS.escape(p.currentGroup)}"]`);if(z)z.appendChild(personCard(p));});document.querySelectorAll(".group").forEach(g=>{const z=g.querySelector(".dropzone");const key=z.dataset.zone;const n=people.filter(p=>p.currentGroup===key).length;const c=g.querySelector(".count");if(c)c.textContent=n;if(!n)z.innerHTML='<div class="empty">Lepaskan nama di sini</div>'});
-document.querySelectorAll(".timer").forEach(t=>{const ms=Math.max(0,Date.now()-new Date(t.dataset.start).getTime());t.textContent=fmt(ms);if(ms>=3600000)t.classList.add("overdue")});
-const overdue=people.filter(p=>p.currentGroup===BREAK_GROUP&&p.breakStart&&(Date.now()-new Date(p.breakStart).getTime())>=3600000);
-if(overdue.length){msg("PERINGATAN: "+overdue.map(p=>p.name).join(", ")+" telah melewati batas istirahat 60 menit.","error")}
-}
-async function movePerson(id,target){const p=people.find(x=>x.employeeId===id);if(!p||p.currentGroup===target)return;let reason="";if(target===ABSENT_GROUP){reason=prompt("Alasan tidak hadir: Cuti / Sakit / Izin / Tanpa Ket","Izin");if(!reason)return;if(!["cuti","sakit","izin","tanpa ket"].includes(reason.toLowerCase())){alert("Gunakan: Cuti, Sakit, Izin, atau Tanpa Ket");return}reason=reason.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
-try{const r=await api("movePerson",{date:$("workDate").value,shift:$("shift").value,employeeId:id,target,reason});people=r.people;events=r.events||events;breaks=r.breaks||breaks;render();}catch(e){msg(e.message,"error");await loadBoard()}}
-function fmt(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,"0")).join(":")}
+let token="",username="",role="",people=[],events=[],breaks=[],poller=null;
+let loadSeq=0,loading=false,loadedKey="",moveVersion=0,pending=0,needReload=false,queue=Promise.resolve(),session=0;
+let drag=null,selectedId=null,suppressClick=false,dirty=false,lastSig="",toastTimer=null;
+const saving=new Map();
+
+function jsonp(params){return new Promise((resolve,reject)=>{const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);const s=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("Koneksi API timeout"))},18000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();d.ok?resolve(d):reject(new Error(d.error||"API error"))};s.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi Apps Script"))};params.callback=cb;s.src=API_URL+"?"+new URLSearchParams(params).toString();document.body.appendChild(s)})}
+const api=(action,data={})=>jsonp({action,token,...data});
+const ctx=()=>({date:$("workDate").value,shift:$("shift").value});
+const keyOf=c=>c.date+"|"+c.shift;
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderReport(){const rows=[...GROUPS,BREAK_GROUP,ABSENT_GROUP,UNASSIGNED];$("reportRows").innerHTML=rows.map(g=>{const ps=people.filter(p=>p.currentGroup===g);return `<tr><td>${esc(g)}</td><td>${ps.length}</td><td>${ps.map(p=>esc(p.name)).join(", ")||"—"}</td></tr>`}).join("");$("breakRows").innerHTML=breaks.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.originGroup)}</td><td>${dateTime(b.start)}</td><td>${b.end?dateTime(b.end):"—"}</td><td>${b.durationMinutes??"Berjalan"} menit</td><td>${b.end?"Selesai":(Date.now()-new Date(b.start).getTime()>=3600000?"Overdue":"Istirahat")}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada data istirahat</td></tr>'}
-function renderHistory(){$("historyRows").innerHTML=events.map(e=>`<tr><td>${dateTime(e.time)}</td><td>${esc(e.user)}</td><td>${esc(e.name)}</td><td>${esc(e.action)}</td><td>${esc(e.from||"—")}</td><td>${esc(e.to||"—")}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada aktivitas</td></tr>'}
-function dateTime(v){return v?new Date(v).toLocaleString("id-ID"):"—"}
-function exportReport(){const rows=[["Tanggal",$("workDate").value],["Shift",$("shift").value],[],["Kelompok","Ops ID","Nama","Status"]];people.forEach(p=>rows.push([p.currentGroup,p.employeeId,p.name,p.currentGroup===ABSENT_GROUP?"Tidak Hadir":p.currentGroup===UNASSIGNED?"Belum Dialokasikan":"Hadir"]));const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=`EHA-Report-${$("workDate").value}-Shift${$("shift").value}.csv`;a.click();URL.revokeObjectURL(a.href)}
-$("workDate").addEventListener("change",loadBoard);$("shift").addEventListener("change",loadBoard);$("search").addEventListener("input",render);
-if(API_URL.includes("PASTE_")){$("loginMsg").textContent="Konfigurasi dulu API_URL pada index.html setelah deploy Apps Script."}
+function fmt(ms){const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":")}
+const since=v=>{const t=new Date(v).getTime();return isNaN(t)?0:Math.max(0,Date.now()-t)};
+const dateTime=v=>v?new Date(v).toLocaleString("id-ID"):"—";
+function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function toast(t){const n=$("toast");n.textContent=t;n.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.add("hidden"),3500)}
+function showError(t){$("notice").textContent=t;$("notice").classList.remove("hidden")}
+function hideError(){$("notice").classList.add("hidden")}
+
+async function login(e){e.preventDefault();try{$("loginBtn").disabled=true;$("loginMsg").textContent="Memeriksa akun...";const r=await jsonp({action:"login",username:$("username").value.trim(),pin:$("pin").value});token=r.token;username=r.username;role=r.role;session++;$("pin").value="";$("loginMsg").textContent="";$("userLabel").textContent=username+" · "+role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");if(!$("workDate").value)$("workDate").value=todayLocal();$("connection").textContent="Terhubung";resetBoard();clearInterval(poller);poller=setInterval(()=>{if(!loading&&!pending&&!drag&&!document.hidden)loadBoard()},7000);await loadBoard()}catch(err){$("loginMsg").textContent=err.message}finally{$("loginBtn").disabled=false}}
+function logout(message){token="";session++;clearInterval(poller);endDrag();resetBoard();$("app").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginMsg").textContent=typeof message==="string"?message:"";$("userLabel").textContent="Belum login";$("connection").textContent="Belum terhubung"}
+function resetBoard(){people=[];events=[];breaks=[];loadedKey="";lastSig="";selectedId=null;saving.clear();hideError();render()}
+const expired=e=>/sesi/i.test(e.message);
+
+async function loadBoard(){if(!token)return;const c=ctx(),key=keyOf(c),seq=++loadSeq,ver=moveVersion,ses=session;loading=true;$("syncText").textContent="Memuat...";
+try{const r=await api("getBoard",c);if(seq!==loadSeq||ses!==session||key!==keyOf(ctx()))return;
+ // jangan timpa perpindahan yang belum tersimpan dengan data lama
+ if(loadedKey===key&&(pending||ver!==moveVersion))return;
+ applyBoard(r,key);hideError();$("connection").textContent="Online"}
+catch(e){if(seq!==loadSeq||ses!==session)return;if(expired(e))return logout(e.message);showError(e.message);$("connection").textContent="Gangguan API";$("syncText").textContent="Gagal sinkron"}
+finally{if(seq===loadSeq)loading=false}}
+function applyBoard(r,key){people=r.people;events=r.events||[];breaks=r.breaks||[];loadedKey=key;$("syncText").textContent="Sinkron "+new Date().toLocaleTimeString("id-ID");
+ const sig=JSON.stringify([key,people,events,breaks]);if(sig!==lastSig){lastSig=sig;render()}}
+
+// Tampilan langsung berubah; penyimpanan ke database berjalan berurutan di belakang.
+function movePerson(id,target,reason=""){const p=people.find(x=>x.employeeId===id);if(!p)return;
+ if(p.currentGroup===target&&(target!==ABSENT_GROUP||p.absenceReason===reason))return;
+ if(target===BREAK_GROUP&&!GROUPS.includes(p.currentGroup))return toast("Tempatkan "+p.name+" di kelompok kerja dulu sebelum istirahat.");
+ const c=ctx(),key=keyOf(c),ses=session,from=p.currentGroup;
+ p.originGroup=target===BREAK_GROUP?from:"";p.breakStart=target===BREAK_GROUP?new Date().toISOString():"";p.currentGroup=target;p.absenceReason=reason;
+ moveVersion++;pending++;saving.set(id,(saving.get(id)||0)+1);lastSig="";render();$("syncText").textContent="Menyimpan...";
+ queue=queue.then(async()=>{if(ses!==session)return;
+  try{const r=await api("movePerson",{...c,employeeId:id,target,reason});if(ses!==session)return;done();if(pending===1&&key===keyOf(ctx()))applyBoard(r,key)}
+  catch(e){if(ses!==session)return;done();if(expired(e))return logout(e.message);needReload=true;toast("Gagal menyimpan "+p.name+": "+e.message)}
+ }).then(()=>{pending--;if(!pending){lastSig="";render();if(needReload){needReload=false;loadBoard()}else if(loadedKey!==keyOf(ctx()))loadBoard()}});
+ function done(){const n=saving.get(id)-1;n>0?saving.set(id,n):saving.delete(id)}
+}
+
+function matches(p){const q=$("search").value.trim().toLowerCase();return !q||(p.name+" "+p.employeeId).toLowerCase().includes(q)}
+function personCard(p){const d=document.createElement("div");d.className="person";d.dataset.id=p.employeeId;d.tabIndex=0;d.title=p.name+" · "+p.employeeId+" · "+(p.team||"Tim —");
+ if(saving.has(p.employeeId))d.classList.add("saving");if(selectedId===p.employeeId)d.classList.add("selected");
+ let h=`<span class="nm">${esc(p.name)}</span>`;
+ if(p.currentGroup===UNASSIGNED)h+=`<small>${esc(p.employeeId)} · ${esc(p.team||"Tim —")}</small>`;
+ else{if($("search").value.trim()&&!matches(p))d.classList.add("dim");
+  if(p.currentGroup===BREAK_GROUP){const ms=since(p.breakStart);d.title+=" · asal "+(p.originGroup||"—");h+=`<span class="timer${ms>=LIMIT_MS?" overdue":""}" data-start="${esc(p.breakStart)}">${fmt(ms)}</span>`;if(GROUPS.includes(p.originGroup))h+=`<button type="button" class="back outline" data-back="${esc(p.employeeId)}">Kembali</button>`}}
+ d.innerHTML=h;return d}
+function makeZone(cls,title,zone,colorKey,reason){const b=document.createElement("div");b.className="zone "+cls;b.dataset.zone=zone;if(reason)b.dataset.reason=reason;const[c,a]=COLORS[colorKey];b.style.setProperty("--c",c);b.style.setProperty("--d",a);b.innerHTML=`<div class="title"><span>${title}</span><span class="count">0</span></div><div class="list" data-scroll="${colorKey}"></div>`;return b}
+function buildZones(){GROUPS.forEach(g=>$("groups").appendChild(makeZone("row",g,g,g)));REASONS.forEach(r=>$("absentGrid").appendChild(makeZone("box",r,ABSENT_GROUP,r,r)));$("breakWrap").appendChild(makeZone("box","Istirahat (maks. 60 menit)",BREAK_GROUP,BREAK_GROUP))}
+function fill(list,items){const top=list.scrollTop;list.textContent="";items.forEach(p=>list.appendChild(personCard(p)));if(!items.length)list.innerHTML='<div class="empty">Lepas di sini</div>';list.scrollTop=top}
+function render(){if(drag&&drag.active){dirty=true;return}
+ const un=people.filter(p=>p.currentGroup===UNASSIGNED);fill($("pool"),un.filter(matches));$("poolCount").textContent=un.length;
+ document.querySelectorAll(".row,.box").forEach(z=>{const items=people.filter(p=>p.currentGroup===z.dataset.zone&&(!z.dataset.reason||p.absenceReason===z.dataset.reason));fill(z.querySelector(".list"),items);z.querySelector(".count").textContent=items.length});
+ const n=g=>people.filter(p=>p.currentGroup===g).length;
+ $("sSchedule").textContent=people.length;$("sAbsent").textContent=n(ABSENT_GROUP);$("sBreak").textContent=n(BREAK_GROUP);$("sUnassigned").textContent=un.length;$("sPresent").textContent=people.length-un.length-n(ABSENT_GROUP);
+ if(selectedId&&!people.some(p=>p.employeeId===selectedId))selectedId=null;document.body.classList.toggle("picking",!!selectedId);
+ if(!$("reportTab").classList.contains("hidden"))renderReport();if(!$("historyTab").classList.contains("hidden"))renderHistory();tick()}
+let overdueShown="";
+function tick(){document.querySelectorAll(".timer").forEach(t=>{const ms=since(t.dataset.start);t.textContent=fmt(ms);t.classList.toggle("overdue",ms>=LIMIT_MS)});
+ const names=people.filter(p=>p.currentGroup===BREAK_GROUP&&since(p.breakStart)>=LIMIT_MS).map(p=>p.name).join(", ");
+ if(names){showError("PERINGATAN: "+names+" telah melewati batas istirahat 60 menit.");overdueShown=names}else if(overdueShown){hideError();overdueShown=""}}
+
+/* ===== Drag & drop (mouse, sentuh, stylus) ===== */
+function zoneAt(x,y){const el=document.elementFromPoint(x,y);return el?el.closest(".zone"):null}
+function startDrag(){if(!drag)return;drag.active=true;const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);g.classList.add("ghost");g.classList.remove("selected","dim");g.style.width=Math.min(r.width,220)+"px";const[c]=COLORS["Shift Lead"];g.style.background=c;document.body.appendChild(g);drag.ghost=g;drag.el.classList.add("source");document.body.classList.add("dragging");selectedId=null;document.body.classList.remove("picking");document.querySelectorAll(".selected").forEach(e=>e.classList.remove("selected"));if(drag.touch&&navigator.vibrate)navigator.vibrate(15);moveGhost()}
+function moveGhost(){const{x,y,ghost}=drag;ghost.style.transform=`translate(${x-ghost.offsetWidth/2}px,${y-ghost.offsetHeight-(drag.touch?14:-8)}px) rotate(2deg)`;const z=zoneAt(x,y);if(z!==drag.zone){drag.zone&&drag.zone.classList.remove("over");z&&z.classList.add("over");drag.zone=z}}
+function endDrag(){if(!drag)return;clearTimeout(drag.hold);if(drag.ghost)drag.ghost.remove();drag.el.classList.remove("source");drag.zone&&drag.zone.classList.remove("over");document.body.classList.remove("dragging");drag=null;if(dirty){dirty=false;render()}}
+document.addEventListener("pointerdown",e=>{const el=e.target.closest(".person");if(!el||e.button!==0||e.target.closest("button")||drag)return;const touch=e.pointerType==="touch";drag={el,id:el.dataset.id,pid:e.pointerId,touch,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,active:false,zone:null};if(touch)drag.hold=setTimeout(startDrag,180)});
+window.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.pid)return;drag.x=e.clientX;drag.y=e.clientY;if(!drag.active){const dist=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy);if(drag.touch){if(dist>8)endDrag()}else if(dist>4)startDrag();return}moveGhost()});
+window.addEventListener("pointerup",e=>{if(!drag||e.pointerId!==drag.pid)return;const{active,id}=drag,z=active?zoneAt(e.clientX,e.clientY):null;endDrag();if(active){suppressClick=true;setTimeout(()=>suppressClick=false,50);if(z)movePerson(id,z.dataset.zone,z.dataset.reason||"")}});
+window.addEventListener("pointercancel",endDrag);
+document.addEventListener("touchmove",e=>{if(drag&&drag.active)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".person"))e.preventDefault()});
+setInterval(()=>{if(!drag||!drag.active)return;const el=document.elementFromPoint(drag.x,drag.y),l=el&&el.closest(".list");if(!l)return;const r=l.getBoundingClientRect();if(drag.y<r.top+24)l.scrollTop-=8;else if(drag.y>r.bottom-24)l.scrollTop+=8},30);
+
+/* Cara alternatif: ketuk nama, lalu ketuk kotak tujuan */
+function pick(id){selectedId=selectedId===id?null:id;render();if(selectedId)toast("Ketuk kotak tujuan untuk memindahkan.")}
+document.addEventListener("click",e=>{if(suppressClick)return;const back=e.target.closest("[data-back]");if(back){const p=people.find(x=>x.employeeId===back.dataset.back);if(p)movePerson(p.employeeId,p.originGroup);return}
+ const card=e.target.closest(".person");if(card&&!selectedId)return pick(card.dataset.id);
+ const z=e.target.closest(".zone");if(selectedId&&card&&card.dataset.id===selectedId)return pick(selectedId);
+ if(selectedId&&z){const id=selectedId;selectedId=null;document.body.classList.remove("picking");movePerson(id,z.dataset.zone,z.dataset.reason||"");render();return}
+ if(card)pick(card.dataset.id)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){endDrag();if(selectedId)pick(selectedId)}else if(e.key==="Enter"&&e.target.classList.contains("person"))pick(e.target.dataset.id)});
+
+/* ===== Laporan ===== */
+function showTab(tab){["work","report","history"].forEach(x=>$(x+"Tab").classList.toggle("hidden",x!==tab));document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="report")renderReport();if(tab==="history")renderHistory()}
+function reportGroups(){return [...GROUPS.map(g=>[g,people.filter(p=>p.currentGroup===g)]),["Istirahat",people.filter(p=>p.currentGroup===BREAK_GROUP)],...REASONS.map(r=>["Tidak Hadir - "+r,people.filter(p=>p.currentGroup===ABSENT_GROUP&&p.absenceReason===r)]),["Belum Dialokasikan",people.filter(p=>p.currentGroup===UNASSIGNED)]]}
+function renderReport(){$("reportRows").innerHTML=reportGroups().map(([g,ps])=>`<tr><td>${esc(g)}</td><td>${ps.length}</td><td>${ps.map(p=>esc(p.name)).join(", ")||"—"}</td></tr>`).join("");
+ $("breakRows").innerHTML=breaks.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.originGroup)}</td><td>${dateTime(b.start)}</td><td>${b.end?dateTime(b.end):"—"}</td><td>${b.end?esc(b.durationMinutes)+" menit":Math.floor(since(b.start)/60000)+" menit (berjalan)"}</td><td>${b.end?(Number(b.durationMinutes)>60?"Selesai, lewat batas":"Selesai"):(since(b.start)>=LIMIT_MS?"Overdue":"Istirahat")}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada data istirahat</td></tr>'}
+function renderHistory(){$("historyRows").innerHTML=events.map(e=>`<tr><td>${dateTime(e.time)}</td><td>${esc(e.user)}</td><td>${esc(e.name)}</td><td>${esc(e.action)}</td><td>${esc(e.from||"—")}</td><td>${esc(e.to||"—")}${e.reason?" ("+esc(e.reason)+")":""}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada aktivitas</td></tr>'}
+function reportText(){const[y,m,d]=$("workDate").value.split("-");const n=g=>people.filter(p=>p.currentGroup===g).length;
+ const out=["*LAPORAN SHIFT EHA*","Tamalanrea DC",`Tanggal: ${d}/${m}/${y}`,$("shift").selectedOptions[0].textContent,"",`Terjadwal: ${people.length}`,`Hadir: ${people.length-n(ABSENT_GROUP)-n(UNASSIGNED)}`,`Tidak hadir: ${n(ABSENT_GROUP)}`,`Istirahat: ${n(BREAK_GROUP)}`,`Belum dialokasikan: ${n(UNASSIGNED)}`];
+ reportGroups().forEach(([g,ps])=>{if(!ps.length)return;out.push("",`*${g}* (${ps.length})`);ps.forEach((p,i)=>out.push(`${i+1}. ${p.name}`+(p.currentGroup===BREAK_GROUP?` (${p.originGroup||"—"}, ${Math.floor(since(p.breakStart)/60000)} mnt)`:"")))});
+ out.push("",`_Dibuat ${new Date().toLocaleString("id-ID")} oleh ${username}_`);return out.join("\n")}
+function canReport(){if(people.length&&loadedKey===keyOf(ctx()))return true;toast("Data jadwal belum termuat.");return false}
+function shareWhatsApp(){if(canReport())window.open("https://wa.me/?text="+encodeURIComponent(reportText()),"_blank","noopener")}
+async function copyReport(){if(!canReport())return;try{await navigator.clipboard.writeText(reportText());toast("Teks laporan disalin.")}catch(e){toast("Browser menolak menyalin. Gunakan tombol WhatsApp.")}}
+function exportReport(){if(!canReport())return;const rows=[["Tanggal",$("workDate").value],["Shift",$("shift").value],[],["Kelompok","Ops ID","Nama","Status","Keterangan"]];people.forEach(p=>rows.push([p.currentGroup===UNASSIGNED?"Belum Dialokasikan":p.currentGroup,p.employeeId,p.name,p.currentGroup===ABSENT_GROUP?"Tidak Hadir":p.currentGroup===UNASSIGNED?"Belum Dialokasikan":"Hadir",p.absenceReason||""]));const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=`EHA-Report-${$("workDate").value}-Shift${$("shift").value}.csv`;a.click();URL.revokeObjectURL(a.href)}
+
+buildZones();render();
+$("loginPanel").addEventListener("submit",login);$("logoutBtn").onclick=()=>logout();$("reloadBtn").onclick=loadBoard;
+$("waBtn").onclick=shareWhatsApp;$("copyBtn").onclick=copyReport;$("csvBtn").onclick=exportReport;
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+["workDate","shift"].forEach(i=>$(i).addEventListener("change",()=>{resetBoard();loadBoard()}));
+$("search").addEventListener("input",render);
+setInterval(tick,1000);
 </script>
 </body></html>
