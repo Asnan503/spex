@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>EHA Workgroup Monitoring</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e4eaf2;--nav:#101827;--blue:#2457d6;--green:#16845b;--red:#cf3948;--amber:#bd7900;--shadow:0 8px 28px #1b2b4510}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,Arial,sans-serif}
+header{background:var(--nav);color:#fff;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:#aebbd0;font-weight:500;letter-spacing:0;font-size:11px}.headright{display:flex;gap:8px;align-items:center}.pill{border:1px solid #ffffff35;border-radius:99px;padding:6px 10px;font-size:12px;color:#dbe5f5}
+main{max-width:1600px;margin:auto;padding:20px}.toolbar,.stats,.layout,.reports{display:grid;gap:12px}.toolbar{grid-template-columns:repeat(4,minmax(130px,1fr)) auto;align-items:end;background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+button{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}button.secondary{background:#edf2fa;color:#27364d}button.danger{background:#fff0f1;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.stats{grid-template-columns:repeat(5,1fr);margin:14px 0}.stat{background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:12px}.stat strong{display:block;font-size:25px}.stat span{color:var(--muted);font-size:12px}
+.layout{grid-template-columns:260px minmax(0,1fr);align-items:start}.side,.board,.reportbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.sectiontitle{font-weight:800;margin:0 0 10px}.sub{color:var(--muted);font-size:12px}.person-list{display:flex;flex-direction:column;gap:7px;min-height:70px}
+.person{background:#f7f9fc;border:1px solid #e6ebf3;border-radius:9px;padding:9px;display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:grab;user-select:none}
+.person:active{cursor:grabbing}.person small{display:block;color:var(--muted);font-size:11px}.person .tag{font-size:10px;color:#52627a;background:#e9eef6;border-radius:20px;padding:3px 6px}
+.boardtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}.groups{display:grid;grid-template-columns:repeat(3,minmax(210px,1fr));gap:10px}
+.group{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;min-height:170px}.grouphead{padding:10px 11px;background:#f7f9fc;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-weight:800}
+.count{font-size:11px;color:#52627a;background:#e9eef6;padding:3px 7px;border-radius:20px}.dropzone{padding:9px;min-height:115px;display:flex;flex-direction:column;gap:7px}.dropzone.over{background:#edf4ff;outline:2px dashed #6e94e9;outline-offset:-4px}
+.group.status .grouphead{background:#fff8e8}.group.absent .grouphead{background:#fff0f1}
+.person.breaking{border-color:#e8b84d;background:#fffaf0}.timer{font-weight:800;color:#9a6200;font-variant-numeric:tabular-nums}.timer.overdue{color:var(--red)}
+.inline-actions{display:flex;gap:5px;align-items:center}.mini{font-size:10px;padding:5px 7px;border-radius:7px}
+.notice{padding:10px 12px;border-radius:9px;margin:12px 0;background:#eaf2ff;color:#234b9e}.notice.error{background:#fff0f1;color:#a52635}.notice.warn{background:#fff6df;color:#875600}
+.tabs{display:flex;gap:7px;margin:16px 0}.tabs button{background:#e8edf5;color:#34435a}.tabs button.active{background:var(--nav);color:#fff}
+.hidden{display:none!important}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-size:10px;text-transform:uppercase}
+.empty{color:#9aa6b7;text-align:center;padding:20px;font-size:12px}.muted{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:1000px){.groups{grid-template-columns:repeat(2,minmax(190px,1fr))}.layout{grid-template-columns:1fr}.toolbar{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){main{padding:10px}.groups{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header{padding:13px}.toolbar{grid-template-columns:1fr 1fr}.headright .pill{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand">EHA WORKGROUP MONITORING<small>TAMALANREA DISTRIBUTION CENTER</small></div><div class="headright"><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
+<main>
+<div id="loginPanel" class="side" style="max-width:420px;margin:35px auto">
+<h2 style="margin-top:0">Login Operasional</h2><p class="sub">Masuk menggunakan akun yang dibuat oleh Owner di tab USERS.</p>
+<label>Username</label><input id="username" autocomplete="username" placeholder="contoh: admin">
+<label style="margin-top:10px">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN akun">
+<button id="loginBtn" style="width:100%;margin-top:14px" onclick="login()">Masuk</button><div id="loginMsg" class="sub" style="margin-top:10px"></div>
+</div>
+<div id="app" class="hidden">
+<div class="toolbar">
+<div><label>Tanggal schedule</label><input type="date" id="workDate"></div>
+<div><label>Shift</label><select id="shift"><option value="1">Shift 1 · 08.00–17.00</option><option value="2">Shift 2 · 15.00–00.00</option><option value="3">Shift 3 · 23.00–08.00</option></select></div>
+<div><label>Filter nama / Ops ID</label><input id="search" placeholder="Cari karyawan..."></div>
+<div><label>Status sinkronisasi</label><div class="pill" style="display:inline-block;color:#345;padding:9px 10px;border-color:#dce4ef" id="syncText">Menunggu data</div></div>
+<div class="inline-actions"><button onclick="loadBoard()">Muat Jadwal</button><button class="secondary" onclick="logout()">Keluar</button></div>
+</div>
+<div id="notice" class="notice hidden"></div>
+<div class="stats">
+<div class="stat"><strong id="sSchedule">0</strong><span>Terjadwal</span></div><div class="stat"><strong id="sPresent">0</strong><span>Hadir / dialokasikan</span></div><div class="stat"><strong id="sAbsent">0</strong><span>Tidak hadir</span></div><div class="stat"><strong id="sBreak">0</strong><span>Istirahat</span></div><div class="stat"><strong id="sUnassigned">0</strong><span>Belum dialokasikan</span></div>
+</div>
+<div class="tabs"><button class="active" data-tab="work" onclick="showTab('work',this)">Workgroup</button><button data-tab="report" onclick="showTab('report',this)">Laporan</button><button data-tab="history" onclick="showTab('history',this)">Riwayat Aktivitas</button></div>
+<section id="workTab">
+<div class="layout">
+<aside class="side"><h3 class="sectiontitle">Belum Dialokasikan</h3><p class="sub">Tarik nama ke kelompok kerja, Istirahat, atau Tidak Hadir.</p><div id="unassigned" class="person-list dropzone" data-zone="UNASSIGNED"></div></aside>
+<div class="board"><div class="boardtop"><div><h3 class="sectiontitle" style="margin:0">Pembagian Personel</h3><span class="sub">Drag nama ke area tujuan. Perubahan tersimpan ke database.</span></div><span class="pill" style="color:#42536b;border-color:#dce4ef" id="lastUpdate">—</span></div><div id="groups" class="groups"></div></div>
+</div>
+</section>
+<section id="reportTab" class="hidden"><div class="reportbox"><div class="boardtop"><h3 class="sectiontitle">Laporan Shift</h3><button onclick="exportReport()">Unduh CSV</button></div><div class="tablewrap"><table><thead><tr><th>Kelompok</th><th>Jumlah</th><th>Nama</th></tr></thead><tbody id="reportRows"></tbody></table></div><h3 class="sectiontitle" style="margin-top:20px">Ringkasan Istirahat</h3><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Kelompok asal</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Status</th></tr></thead><tbody id="breakRows"></tbody></table></div></div></section>
+<section id="historyTab" class="hidden"><div class="reportbox"><h3 class="sectiontitle">Riwayat Aktivitas</h3><div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Karyawan</th><th>Aksi</th><th>Dari</th><th>Ke</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></section>
+</div>
+</main><footer>EHA Workgroup Monitoring · v1.0 · Database operasional terpisah dari schedule sumber</footer>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwSXngc5VwAMU5LBaN5QlgrrTBr-k0zVXsaNny1DgVxdK_muBP4xN4ZsefVAlPkVCKXNA/exec";
+const GROUPS = ["Shift Lead","PIC EHA","Admin EHA","PIC Floor","Central EHA","Decentral IN","Decentral OUT","Decentral HV","Decentral Bulky","Decentral Bag","Mobile EHA"];
+const BREAK_GROUP="Istirahat", ABSENT_GROUP="Tidak Hadir", UNASSIGNED="UNASSIGNED";
+let token="",username="",role="",people=[],events=[],breaks=[],poller=null,dragId=null;
+const $=id=>document.getElementById(id);
+function jsonp(params){return new Promise((resolve,reject)=>{const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);const s=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("Koneksi API timeout"));},18000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();d.ok?resolve(d):reject(new Error(d.error||"API error"))};s.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi Apps Script"))};params.callback=cb;s.src=API_URL+"?"+new URLSearchParams(params).toString();document.body.appendChild(s)})}
+async function api(action,data={}){return jsonp({action,token,...data})}
+function msg(text,type=""){const n=$("notice");n.textContent=text;n.className="notice "+type;n.classList.remove("hidden")}
+function hideMsg(){$("notice").classList.add("hidden")}
+function todayLocal(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+async function login(){try{$("loginBtn").disabled=true;$("loginMsg").textContent="Memeriksa akun...";const r=await jsonp({action:"login",username:$("username").value.trim(),pin:$("pin").value});token=r.token;username=r.username;role=r.role;$("userLabel").textContent=username+" · "+role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("workDate").value=todayLocal();$("connection").textContent="Terhubung";await loadBoard();startPolling()}catch(e){$("loginMsg").textContent=e.message}finally{$("loginBtn").disabled=false}}
+function logout(){token="";clearInterval(poller);$("app").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("connection").textContent="Belum terhubung"}
+async function loadBoard(){if(!token)return;hideMsg();$("syncText").textContent="Memuat...";try{const r=await api("getBoard",{date:$("workDate").value,shift:$("shift").value});people=r.people;events=r.events||[];breaks=r.breaks||[];render();$("syncText").textContent="Sinkron "+new Date().toLocaleTimeString("id-ID");$("lastUpdate").textContent="Update "+new Date().toLocaleTimeString("id-ID");$("connection").textContent="Online"}catch(e){msg(e.message,"error");$("connection").textContent="Gangguan API"}}
+function startPolling(){clearInterval(poller);poller=setInterval(loadBoard,7000)}
+function showTab(tab,btn){["work","report","history"].forEach(x=>$(x+"Tab").classList.toggle("hidden",x!==tab));document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b===btn));if(tab==="report")renderReport();if(tab==="history")renderHistory()}
+function personCard(p){const isBreak=p.currentGroup===BREAK_GROUP;const elapsed=isBreak?Math.max(0,Date.now()-new Date(p.breakStart).getTime()):0;const mins=Math.floor(elapsed/60000),over=mins>=60;const div=document.createElement("div");div.className="person"+(isBreak?" breaking":"");div.draggable=true;div.dataset.id=p.employeeId;div.addEventListener("dragstart",e=>{dragId=p.employeeId;e.dataTransfer.setData("text/plain",p.employeeId)});div.innerHTML=`<div><b>${esc(p.name)}</b><small>${esc(p.employeeId)} · ${esc(p.team||"Tim —")}${p.absenceReason?" · "+esc(p.absenceReason):""}</small></div><div class="inline-actions">${isBreak?`<span class="timer ${over?"overdue":""}" data-start="${esc(p.breakStart)}">${fmt(elapsed)}</span>`:`<span class="tag">${esc(p.currentGroup===UNASSIGNED?"Belum":p.currentGroup)}</span>`}</div>`;return div}
+function zone(title,key,cls=""){const box=document.createElement("div");box.className="group "+cls;box.innerHTML=`<div class="grouphead"><span>${title}</span><span class="count" id="count_${key}">0</span></div><div class="dropzone" data-zone="${key}"></div>`;const dz=box.querySelector(".dropzone");dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});dz.addEventListener("dragleave",()=>dz.classList.remove("over"));dz.addEventListener("drop",async e=>{e.preventDefault();dz.classList.remove("over");const id=e.dataTransfer.getData("text/plain")||dragId;if(id)await movePerson(id,key)});return box}
+function render(){const q=$("search").value.toLowerCase();const list=people.filter(p=>(p.name+" "+p.employeeId).toLowerCase().includes(q));$("unassigned").innerHTML="";const groups=$("groups");groups.innerHTML="";const un=list.filter(p=>p.currentGroup===UNASSIGNED);un.forEach(p=>$("unassigned").appendChild(personCard(p)));
+$("unassigned").ondragover=e=>{e.preventDefault();$("unassigned").classList.add("over")};
+$("unassigned").ondragleave=()=> $("unassigned").classList.remove("over");
+$("unassigned").ondrop=async e=>{e.preventDefault();$("unassigned").classList.remove("over");const id=e.dataTransfer.getData("text/plain")||dragId;if(id)await movePerson(id,UNASSIGNED)};$("sSchedule").textContent=people.length;$("sPresent").textContent=people.filter(p=>p.currentGroup!==UNASSIGNED&&p.currentGroup!==ABSENT_GROUP).length;$("sAbsent").textContent=people.filter(p=>p.currentGroup===ABSENT_GROUP).length;$("sBreak").textContent=people.filter(p=>p.currentGroup===BREAK_GROUP).length;$("sUnassigned").textContent=un.length;
+GROUPS.forEach(g=>groups.appendChild(zone(g,g)));groups.appendChild(zone("Istirahat",BREAK_GROUP,"status"));groups.appendChild(zone("Tidak Hadir",ABSENT_GROUP,"absent"));
+people.forEach(p=>{if(p.currentGroup===UNASSIGNED)return;const z=document.querySelector(`[data-zone="${CSS.escape(p.currentGroup)}"]`);if(z)z.appendChild(personCard(p));});document.querySelectorAll(".group").forEach(g=>{const z=g.querySelector(".dropzone");const key=z.dataset.zone;const n=people.filter(p=>p.currentGroup===key).length;const c=g.querySelector(".count");if(c)c.textContent=n;if(!n)z.innerHTML='<div class="empty">Lepaskan nama di sini</div>'});
+document.querySelectorAll(".timer").forEach(t=>{const ms=Math.max(0,Date.now()-new Date(t.dataset.start).getTime());t.textContent=fmt(ms);if(ms>=3600000)t.classList.add("overdue")});
+const overdue=people.filter(p=>p.currentGroup===BREAK_GROUP&&p.breakStart&&(Date.now()-new Date(p.breakStart).getTime())>=3600000);
+if(overdue.length){msg("PERINGATAN: "+overdue.map(p=>p.name).join(", ")+" telah melewati batas istirahat 60 menit.","error")}
+}
+async function movePerson(id,target){const p=people.find(x=>x.employeeId===id);if(!p||p.currentGroup===target)return;let reason="";if(target===ABSENT_GROUP){reason=prompt("Alasan tidak hadir: Cuti / Sakit / Izin / Tanpa Ket","Izin");if(!reason)return;if(!["cuti","sakit","izin","tanpa ket"].includes(reason.toLowerCase())){alert("Gunakan: Cuti, Sakit, Izin, atau Tanpa Ket");return}reason=reason.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
+try{const r=await api("movePerson",{date:$("workDate").value,shift:$("shift").value,employeeId:id,target,reason});people=r.people;events=r.events||events;breaks=r.breaks||breaks;render();}catch(e){msg(e.message,"error");await loadBoard()}}
+function fmt(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,"0")).join(":")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderReport(){const rows=[...GROUPS,BREAK_GROUP,ABSENT_GROUP,UNASSIGNED];$("reportRows").innerHTML=rows.map(g=>{const ps=people.filter(p=>p.currentGroup===g);return `<tr><td>${esc(g)}</td><td>${ps.length}</td><td>${ps.map(p=>esc(p.name)).join(", ")||"—"}</td></tr>`}).join("");$("breakRows").innerHTML=breaks.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.originGroup)}</td><td>${dateTime(b.start)}</td><td>${b.end?dateTime(b.end):"—"}</td><td>${b.durationMinutes??"Berjalan"} menit</td><td>${b.end?"Selesai":(Date.now()-new Date(b.start).getTime()>=3600000?"Overdue":"Istirahat")}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada data istirahat</td></tr>'}
+function renderHistory(){$("historyRows").innerHTML=events.map(e=>`<tr><td>${dateTime(e.time)}</td><td>${esc(e.user)}</td><td>${esc(e.name)}</td><td>${esc(e.action)}</td><td>${esc(e.from||"—")}</td><td>${esc(e.to||"—")}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada aktivitas</td></tr>'}
+function dateTime(v){return v?new Date(v).toLocaleString("id-ID"):"—"}
+function exportReport(){const rows=[["Tanggal",$("workDate").value],["Shift",$("shift").value],[],["Kelompok","Ops ID","Nama","Status"]];people.forEach(p=>rows.push([p.currentGroup,p.employeeId,p.name,p.currentGroup===ABSENT_GROUP?"Tidak Hadir":p.currentGroup===UNASSIGNED?"Belum Dialokasikan":"Hadir"]));const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=`EHA-Report-${$("workDate").value}-Shift${$("shift").value}.csv`;a.click();URL.revokeObjectURL(a.href)}
+$("workDate").addEventListener("change",loadBoard);$("shift").addEventListener("change",loadBoard);$("search").addEventListener("input",render);
+if(API_URL.includes("PASTE_")){$("loginMsg").textContent="Konfigurasi dulu API_URL pada index.html setelah deploy Apps Script."}
+</script>
+</body></html>
