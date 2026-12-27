@@ -110,6 +110,8 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 .chips button[data-filter].active{background:var(--blue-soft);color:#174ea6;border-color:transparent}
 #pwTableWrap{flex:1;min-height:0;overflow:auto}
 #pwTableWrap th{position:sticky;top:0;background:#fff;box-shadow:0 1px 0 var(--line)}
+#pwRows select{margin-left:8px;padding:3px 6px;font-size:12px}
+@media(max-width:760px){#pwRows select{display:block;margin:3px 0 0;padding:2px;font-size:11px;width:92px}}
 .badge{display:inline-block;border-radius:12px;padding:2px 12px;font-weight:500}.badge.done{background:#e6f4ea;color:#137333}.badge.belum{background:#fce8e6;color:#a50e0e}
 @media(max-width:760px){
  .shell{flex-direction:column}
@@ -146,14 +148,14 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <div class="summary">
 <div class="sum" style="--c:#e8f0fe;--d:#5e8ee8"><b id="pwTotal">0</b><span>Total Terjadwal</span></div>
 <div class="sum" style="--c:#e6f4ea;--d:#53a86b"><b id="pwDone">0</b><span>Sudah Prework</span></div>
-<div class="sum" style="--c:#fce8e6;--d:#e57368"><b id="pwNot">0</b><span>Belum Prework</span></div>
+<div class="sum" style="--c:#fce8e6;--d:#e57368"><b id="pwNot">0</b><span>Belum Prework</span><span id="pwReasons"></span></div>
 <div class="sum" style="--c:#fef7e0;--d:#d9ac2b"><b id="pwPct">0%</b><span>Kelengkapan</span></div>
 </div>
 <div class="bar2">
 <div class="chips"><button type="button" class="active" data-filter="all">Semua</button><button type="button" data-filter="done">Sudah Prework</button><button type="button" data-filter="belum">Belum Prework</button></div>
 <div class="chips"><span class="pill" id="pwSync">Menunggu data</span><button id="pwWa" class="wa" type="button">Bagikan ke WhatsApp</button><button id="pwCsv" type="button">Unduh CSV</button></div>
 </div>
-<div class="card" id="pwTableWrap"><table><thead><tr><th>Nama</th><th>OpsID</th><th>Timestamp Prework</th><th>Keterangan</th></tr></thead><tbody id="pwRows"></tbody></table></div>
+<div class="card" id="pwTableWrap"><table><thead><tr><th>Nama</th><th>OpsID</th><th>Timestamp Prework (WIB)</th><th>Aktual</th><th>Keterangan</th></tr></thead><tbody id="pwRows"></tbody></table></div>
 </div>
 <div id="pageAlokasi" class="page hidden">
 <div class="bar2">
@@ -191,10 +193,11 @@ let token="",username="",role="",people=[],events=[],breaks=[],poller=null;
 let loadSeq=0,loading=false,loadedKey="",moveVersion=0,pending=0,needReload=false,queue=Promise.resolve(),session=0;
 let drag=null,selectedId=null,suppressClick=false,dirty=false,lastSig="",toastTimer=null;
 const saving=new Map();
-let page="prework",pwPeople=[],pwKey="",pwSeq=0,pwLoading=false,pwFilter="all",pwAt=0;
+let page="prework",pwPeople=[],pwKey="",pwSeq=0,pwLoading=false,pwFilter="all",pwAt=0,pwVer=0,pwPending=0,pwQueue=Promise.resolve(),pwHtml="";
+const isDone=p=>!!p.done;
 
-function jsonp(params){return new Promise((resolve,reject)=>{const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);const s=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("Koneksi API timeout"))},18000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();d.ok?resolve(d):reject(new Error(d.error||"API error"))};s.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi Apps Script"))};params.callback=cb;s.src=API_URL+"?"+new URLSearchParams(params).toString();document.body.appendChild(s)})}
-const api=(action,data={})=>jsonp({action,token,...data});
+function jsonp(params,ms=30000){return new Promise((resolve,reject)=>{const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);const s=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("Server terlalu lama merespons (lebih dari "+ms/1000+" detik). Coba tekan Muat lagi."))},ms);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();d.ok?resolve(d):reject(new Error(d.error||"API error"))};s.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi Apps Script"))};params.callback=cb;s.src=API_URL+"?"+new URLSearchParams(params).toString();document.body.appendChild(s)})}
+const api=(action,data={})=>jsonp({action,token,...data},action==="getPrework"?90000:30000);
 const ctx=()=>({date:$("workDate").value,shift:$("shift").value});
 const keyOf=c=>c.date+"|"+c.shift;
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -296,28 +299,42 @@ async function copyReport(){if(!canReport())return;try{await navigator.clipboard
 function exportReport(){if(!canReport())return;const rows=[["Tanggal",$("workDate").value],["Shift",$("shift").value],[],["Kelompok","Ops ID","Nama","Status","Keterangan"]];people.forEach(p=>rows.push([p.currentGroup===UNASSIGNED?"Belum Dialokasikan":p.currentGroup,p.employeeId,p.name,p.currentGroup===ABSENT_GROUP?"Tidak Hadir":p.currentGroup===UNASSIGNED?"Belum Dialokasikan":"Hadir",p.absenceReason||""]));const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=`EHA-Report-${$("workDate").value}-Shift${$("shift").value}.csv`;a.click();URL.revokeObjectURL(a.href)}
 
 /* ===== Menu & Cek Prework ===== */
-function poll(){if(document.hidden)return;if(page==="alokasi"){if(!loading&&!pending&&!drag)loadBoard()}else if(!pwLoading&&Date.now()-pwAt>=30000)loadPrework()}
+function poll(){if(document.hidden)return;if(page==="alokasi"){if(!loading&&!pending&&!drag)loadBoard()}else if(!pwLoading&&!pwPending&&!choosing()&&Date.now()-pwAt>=30000)loadPrework()}
+const choosing=()=>document.activeElement&&document.activeElement.matches("#pwRows select");
 function loadPage(){return page==="alokasi"?loadBoard():loadPrework()}
 function showPage(name){page=name;endDrag();selectedId=null;hideError();overdueShown="";$("pagePrework").classList.toggle("hidden",name!=="prework");$("pageAlokasi").classList.toggle("hidden",name!=="alokasi");document.querySelectorAll("#sidenav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));render();renderPrework();loadPage()}
-function resetPrework(){pwPeople=[];pwKey="";pwSeq++;pwLoading=false;pwAt=0;$("pwSync").textContent="Menunggu data";renderPrework()}
-async function loadPrework(){if(!token)return;const c=ctx(),key=keyOf(c),seq=++pwSeq,ses=session;pwLoading=true;$("pwSync").textContent="Memuat...";renderPrework();
-try{const r=await api("getPrework",c);if(seq!==pwSeq||ses!==session||key!==keyOf(ctx()))return;pwPeople=r.people;pwKey=key;$("pwSync").textContent="Sinkron "+new Date().toLocaleTimeString("id-ID");$("connection").textContent="Online";hideError()}
+function resetPrework(){if(choosing())document.activeElement.blur();pwPeople=[];pwKey="";pwSeq++;pwLoading=false;pwAt=0;$("pwSync").textContent="Menunggu data";renderPrework()}
+async function loadPrework(){if(!token)return;const c=ctx(),key=keyOf(c),seq=++pwSeq,ses=session,ver=pwVer;pwLoading=true;$("pwSync").textContent="Memuat...";renderPrework();
+try{const r=await api("getPrework",c);if(seq!==pwSeq||ses!==session||key!==keyOf(ctx()))return;
+ // jangan timpa pilihan alasan yang baru diubah dengan data lama
+ if(pwKey===key&&(pwPending||ver!==pwVer))return;pwPeople=r.people;pwKey=key;$("pwSync").textContent="Sinkron "+new Date().toLocaleTimeString("id-ID");$("connection").textContent="Online";hideError()}
 catch(e){if(seq!==pwSeq||ses!==session)return;if(expired(e))return logout(e.message);showError(e.message);$("connection").textContent="Gangguan API";$("pwSync").textContent="Gagal sinkron"}
 finally{if(seq===pwSeq){pwLoading=false;pwAt=Date.now();renderPrework()}}}
 // Belum prework tampil paling atas
-function pwVisible(){return pwPeople.filter(p=>matches(p)&&(pwFilter==="all"||(pwFilter==="done")===!!p.prework)).sort((a,b)=>!!a.prework-!!b.prework||a.name.localeCompare(b.name,"id"))}
-function renderPrework(){const done=pwPeople.filter(p=>p.prework).length,total=pwPeople.length;$("pwTotal").textContent=total;$("pwDone").textContent=done;$("pwNot").textContent=total-done;$("pwPct").textContent=(total?Math.floor(done/total*100):0)+"%";
- const rows=pwVisible();$("pwRows").innerHTML=rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.employeeId)}</td><td>${esc(p.prework||"—")}</td><td><span class="badge ${p.prework?"done":"belum"}">${p.prework?"Done":"Belum"}</span></td></tr>`).join("")||`<tr><td colspan="4" class="sub">${pwLoading&&!pwKey?"Memuat data...":!pwKey?"Data belum termuat.":!total?"Tidak ada karyawan terjadwal pada tanggal dan shift ini.":"Tidak ada data yang cocok dengan filter."}</td></tr>`}
+function pwVisible(){return pwPeople.filter(p=>matches(p)&&(pwFilter==="all"||(pwFilter==="done")===isDone(p))).sort((a,b)=>isDone(a)-isDone(b)||a.name.localeCompare(b.name,"id"))}
+const reasonCount=()=>REASONS.map(r=>[r,pwPeople.filter(p=>!isDone(p)&&p.reason===r).length]).filter(x=>x[1]).map(x=>x[0]+" "+x[1]).join(" · ");
+function reasonSelect(p){return `<select data-reason-for="${esc(p.employeeId)}" aria-label="Alasan ${esc(p.name)}"><option value="">Pilih alasan</option>${REASONS.map(r=>`<option${p.reason===r?" selected":""}>${r}</option>`).join("")}</select>`}
+function renderPrework(){const done=pwPeople.filter(isDone).length,total=pwPeople.length;$("pwTotal").textContent=total;$("pwDone").textContent=done;$("pwNot").textContent=total-done;$("pwPct").textContent=(total?Math.floor(done/total*100):0)+"%";
+ const rc=reasonCount();$("pwReasons").textContent=rc?" · "+rc:"";
+ if(choosing())return; // jangan tutup dropdown yang sedang dibuka
+ const html=pwVisible().map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.employeeId)}</td><td>${esc(p.prework||"—")}</td><td><span class="badge ${isDone(p)?"done":"belum"}">${isDone(p)?"Done":"Belum"}</span>${isDone(p)?"":reasonSelect(p)}</td><td>${esc(p.note)}</td></tr>`).join("")||`<tr><td colspan="5" class="sub">${pwLoading&&!pwKey?"Memuat data...":!pwKey?"Data belum termuat.":!total?"Tidak ada karyawan terjadwal pada tanggal dan shift ini.":"Tidak ada data yang cocok dengan filter."}</td></tr>`;
+ if(html!==pwHtml){pwHtml=html;$("pwRows").innerHTML=html}}
+function setReason(id,reason){const p=pwPeople.find(x=>x.employeeId===id);if(!p||pwKey!==keyOf(ctx()))return;const c=ctx(),ses=session,old=p.reason;p.reason=reason;pwVer++;pwPending++;pwHtml="";renderPrework();$("pwSync").textContent="Menyimpan...";
+ pwQueue=pwQueue.then(async()=>{try{if(ses!==session)return;await api("setPreworkReason",{...c,employeeId:id,reason});if(ses===session)$("pwSync").textContent="Tersimpan "+new Date().toLocaleTimeString("id-ID")}
+  catch(e){if(ses!==session)return;if(expired(e))return logout(e.message);p.reason=old;pwHtml="";renderPrework();$("pwSync").textContent="Gagal menyimpan";toast("Gagal menyimpan alasan "+p.name+": "+e.message)}
+  finally{pwPending--}})}
 function canPrework(){if(pwVisible().length&&pwKey===keyOf(ctx()))return true;toast("Tidak ada data prework untuk dibagikan.");return false}
-function sharePrework(){if(!canPrework())return;const[y,m,d]=$("workDate").value.split("-"),done=pwPeople.filter(p=>p.prework).length,rows=pwVisible();
- const out=["*CEK PREWORK SHIFT*","Tamalanrea DC",`Tanggal: ${d}/${m}/${y}`,$("shift").selectedOptions[0].textContent,"",`Total terjadwal: ${pwPeople.length}`,`Sudah Prework: ${done}`,`Belum Prework: ${pwPeople.length-done}`];
- [["Belum Prework",rows.filter(p=>!p.prework)],["Sudah Prework",rows.filter(p=>p.prework)]].forEach(([t,ps])=>{if(!ps.length)return;out.push("",`*${t}* (${ps.length})`);ps.forEach((p,i)=>out.push(`${i+1}. ${p.name} - ${p.employeeId}`+(p.prework?` (${p.prework.split(" ")[1]})`:"")))});
+function sharePrework(){if(!canPrework())return;const[y,m,d]=$("workDate").value.split("-"),done=pwPeople.filter(isDone).length,rows=pwVisible(),rc=reasonCount();
+ const out=["*CEK PREWORK SHIFT*","Tamalanrea DC",`Tanggal: ${d}/${m}/${y}`,$("shift").selectedOptions[0].textContent,"",`Total terjadwal: ${pwPeople.length}`,`Sudah Prework: ${done}`,`Belum Prework: ${pwPeople.length-done}`+(rc?` (${rc})`:"")];
+ [["Belum Prework",rows.filter(p=>!isDone(p))],["Sudah Prework",rows.filter(isDone)]].forEach(([t,ps])=>{if(!ps.length)return;out.push("",`*${t}* (${ps.length})`);ps.forEach((p,i)=>out.push(`${i+1}. ${p.name} - ${p.employeeId}`+(isDone(p)?` (${p.note})`:(p.reason?` - ${p.reason}`:"")+(p.prework?` (${p.note})`:""))))});
  window.open("https://wa.me/?text="+encodeURIComponent(out.join("\n")),"_blank","noopener")}
-function exportPrework(){if(!canPrework())return;downloadCsv([["Tanggal",$("workDate").value],["Shift",$("shift").value],[],["Nama","OpsID","Timestamp Prework","Keterangan"],...pwVisible().map(p=>[p.name,p.employeeId,p.prework,p.prework?"Done":"Belum"])],`Prework-${$("workDate").value}-Shift${$("shift").value}.csv`)}
+function exportPrework(){if(!canPrework())return;downloadCsv([["Tanggal",$("workDate").value],["Shift",$("shift").value],[],["Nama","OpsID","Timestamp Prework (WIB)","Aktual","Alasan","Keterangan"],...pwVisible().map(p=>[p.name,p.employeeId,p.prework,isDone(p)?"Done":"Belum",isDone(p)?"":p.reason,p.note])],`Prework-${$("workDate").value}-Shift${$("shift").value}.csv`)}
 function downloadCsv(rows,name){const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
 
 buildZones();render();renderPrework();
 $("loginPanel").addEventListener("submit",login);$("logoutBtn").onclick=()=>logout();$("reloadBtn").onclick=loadPage;
+$("pwRows").addEventListener("change",e=>{const s=e.target.closest("select");if(!s)return;const id=s.dataset.reasonFor,v=s.value;s.blur();setReason(id,v)});
+$("pwRows").addEventListener("focusout",()=>setTimeout(renderPrework));
 $("pwWa").onclick=sharePrework;$("pwCsv").onclick=exportPrework;
 document.querySelectorAll("#sidenav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{pwFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));renderPrework()});
