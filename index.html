@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>EHA MP Monitoring</title>
+<title>EHA Workgroup Monitoring</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#f8f9fa;--panel:#fff;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--blue-soft:#e8f0fe;--red:#d93025;--amber:#b06000;--shadow:0 1px 2px #3c40434d,0 1px 3px 1px #3c404326}
@@ -93,13 +93,43 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
  .row .person{max-width:calc(50% - 2px);padding:1px 5px}.box .person{flex-wrap:wrap;row-gap:0}
  #absentGrid{grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:3px}
 }
+
+/* ===== menu samping ===== */
+.shell{flex:1;min-height:0;display:flex}.shell>main{min-width:0}
+#sidenav{width:92px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:10px 6px}
+#sidenav button{background:transparent;color:var(--muted);border-radius:14px;padding:8px 4px;white-space:normal;font-size:12px;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:4px}
+#sidenav button:hover{background:#f1f3f4;box-shadow:none}
+#sidenav button.active{background:var(--blue-soft);color:#174ea6}
+#sidenav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.page{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+/* ===== cek prework ===== */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sum{border-radius:10px;padding:8px 14px;border-left:5px solid var(--d);background:var(--c)}
+.sum b{display:block;font-size:24px;font-weight:500;line-height:1.15}.sum span{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button[data-filter]{background:#fff;color:var(--muted);border:1px solid var(--line);padding:5px 14px}
+.chips button[data-filter].active{background:var(--blue-soft);color:#174ea6;border-color:transparent}
+#pwTableWrap{flex:1;min-height:0;overflow:auto}
+#pwTableWrap th{position:sticky;top:0;background:#fff;box-shadow:0 1px 0 var(--line)}
+.badge{display:inline-block;border-radius:12px;padding:2px 12px;font-weight:500}.badge.done{background:#e6f4ea;color:#137333}.badge.belum{background:#fce8e6;color:#a50e0e}
+@media(max-width:760px){
+ .shell{flex-direction:column}
+ #sidenav{order:2;width:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:3px 6px}
+ #sidenav button{flex:1;flex-direction:row;justify-content:center;padding:4px;font-size:11px}#sidenav svg{width:16px;height:16px}
+ .summary{gap:4px}.sum{padding:4px 6px;border-left-width:3px}.sum b{font-size:18px}.sum span{font-size:10px;display:block;line-height:1.2}
+ .page{gap:5px}#pwTableWrap th,#pwTableWrap td{padding:6px 5px;font-size:11px}.badge{padding:1px 7px}
+}
 </style>
 </head>
 <body>
-<header><div class="brand">EHA MP Monitoring<small>Tamalanrea Distribution Center</small></div><div class="headright"><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
+<header><div class="brand">EHA Workgroup Monitoring<small>Tamalanrea Distribution Center</small></div><div class="headright"><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
+<div class="shell">
+<nav id="sidenav" class="hidden" aria-label="Menu utama">
+<button type="button" data-page="prework" class="active"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/></svg>Cek Prework Shift</button>
+<button type="button" data-page="alokasi"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.3 3.3 0 010 6.4M18 14.5c2.2.8 3.5 2.8 3.5 5.5"/></svg>Alokasi MP</button>
+</nav>
 <main>
 <form id="loginPanel">
-<h2>Login Operasional</h2><p class="sub">Masuk menggunakan akun yang dibuat oleh Owner</p>
+<h2>Login Operasional</h2><p class="sub">Masuk menggunakan akun yang dibuat oleh Owner di tab USERS.</p>
 <label for="username">Username</label><input id="username" autocomplete="username" placeholder="contoh: admin">
 <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN akun">
 <button id="loginBtn">Masuk</button><div id="loginMsg" class="sub" style="margin-top:10px"></div>
@@ -111,13 +141,27 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <input id="search" placeholder="Cari nama / Ops ID...">
 <button id="reloadBtn" type="button">Muat</button><button id="logoutBtn" type="button" class="text">Keluar</button>
 </div>
+<div id="notice" class="notice hidden"></div>
+<div id="pagePrework" class="page">
+<div class="summary">
+<div class="sum" style="--c:#e8f0fe;--d:#5e8ee8"><b id="pwTotal">0</b><span>Total Terjadwal</span></div>
+<div class="sum" style="--c:#e6f4ea;--d:#53a86b"><b id="pwDone">0</b><span>Sudah Prework</span></div>
+<div class="sum" style="--c:#fce8e6;--d:#e57368"><b id="pwNot">0</b><span>Belum Prework</span></div>
+<div class="sum" style="--c:#fef7e0;--d:#d9ac2b"><b id="pwPct">0%</b><span>Kelengkapan</span></div>
+</div>
+<div class="bar2">
+<div class="chips"><button type="button" class="active" data-filter="all">Semua</button><button type="button" data-filter="done">Sudah Prework</button><button type="button" data-filter="belum">Belum Prework</button></div>
+<div class="chips"><span class="pill" id="pwSync">Menunggu data</span><button id="pwWa" class="wa" type="button">Bagikan ke WhatsApp</button><button id="pwCsv" type="button">Unduh CSV</button></div>
+</div>
+<div class="card" id="pwTableWrap"><table><thead><tr><th>Nama</th><th>OpsID</th><th>Timestamp Prework</th><th>Keterangan</th></tr></thead><tbody id="pwRows"></tbody></table></div>
+</div>
+<div id="pageAlokasi" class="page hidden">
 <div class="bar2">
 <nav class="tabs"><button class="active" data-tab="work">Papan</button><button data-tab="report">Laporan</button><button data-tab="history">Riwayat</button></nav>
 <div class="stats">
 <span class="pill"><b id="sSchedule">0</b>Terjadwal</span><span class="pill"><b id="sPresent">0</b>Hadir</span><span class="pill"><b id="sAbsent">0</b>Tidak hadir</span><span class="pill"><b id="sBreak">0</b>Istirahat</span><span class="pill"><b id="sUnassigned">0</b>Belum</span><span class="pill" id="syncText">Menunggu data</span>
 </div>
 </div>
-<div id="notice" class="notice hidden"></div>
 <section id="workTab">
 <div class="card" id="poolCard"><div class="cardhead">Nama Karyawan <span class="count" id="poolCount">0</span></div><div id="pool" class="zone list" data-zone="UNASSIGNED"></div></div>
 <div class="col" id="groups"></div>
@@ -130,7 +174,9 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 </div></section>
 <section id="historyTab" class="card hidden"><div class="panel"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Karyawan</th><th>Aksi</th><th>Dari</th><th>Ke</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
 </div>
+</div>
 </main>
+</div>
 <div id="toast" class="hidden" role="status"></div>
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbwSXngc5VwAMU5LBaN5QlgrrTBr-k0zVXsaNny1DgVxdK_muBP4xN4ZsefVAlPkVCKXNA/exec";
@@ -145,6 +191,7 @@ let token="",username="",role="",people=[],events=[],breaks=[],poller=null;
 let loadSeq=0,loading=false,loadedKey="",moveVersion=0,pending=0,needReload=false,queue=Promise.resolve(),session=0;
 let drag=null,selectedId=null,suppressClick=false,dirty=false,lastSig="",toastTimer=null;
 const saving=new Map();
+let page="prework",pwPeople=[],pwKey="",pwSeq=0,pwLoading=false,pwFilter="all",pwAt=0;
 
 function jsonp(params){return new Promise((resolve,reject)=>{const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);const s=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("Koneksi API timeout"))},18000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();d.ok?resolve(d):reject(new Error(d.error||"API error"))};s.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi Apps Script"))};params.callback=cb;s.src=API_URL+"?"+new URLSearchParams(params).toString();document.body.appendChild(s)})}
 const api=(action,data={})=>jsonp({action,token,...data});
@@ -159,8 +206,8 @@ function toast(t){const n=$("toast");n.textContent=t;n.classList.remove("hidden"
 function showError(t){$("notice").textContent=t;$("notice").classList.remove("hidden")}
 function hideError(){$("notice").classList.add("hidden")}
 
-async function login(e){e.preventDefault();try{$("loginBtn").disabled=true;$("loginMsg").textContent="Memeriksa akun...";const r=await jsonp({action:"login",username:$("username").value.trim(),pin:$("pin").value});token=r.token;username=r.username;role=r.role;session++;$("pin").value="";$("loginMsg").textContent="";$("userLabel").textContent=username+" · "+role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");if(!$("workDate").value)$("workDate").value=todayLocal();$("connection").textContent="Terhubung";resetBoard();clearInterval(poller);poller=setInterval(()=>{if(!loading&&!pending&&!drag&&!document.hidden)loadBoard()},7000);await loadBoard()}catch(err){$("loginMsg").textContent=err.message}finally{$("loginBtn").disabled=false}}
-function logout(message){token="";session++;clearInterval(poller);endDrag();resetBoard();$("app").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginMsg").textContent=typeof message==="string"?message:"";$("userLabel").textContent="Belum login";$("connection").textContent="Belum terhubung"}
+async function login(e){e.preventDefault();try{$("loginBtn").disabled=true;$("loginMsg").textContent="Memeriksa akun...";const r=await jsonp({action:"login",username:$("username").value.trim(),pin:$("pin").value});token=r.token;username=r.username;role=r.role;session++;$("pin").value="";$("loginMsg").textContent="";$("userLabel").textContent=username+" · "+role;$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("sidenav").classList.remove("hidden");if(!$("workDate").value)$("workDate").value=todayLocal();$("connection").textContent="Terhubung";resetBoard();resetPrework();clearInterval(poller);poller=setInterval(poll,7000);showPage("prework")}catch(err){$("loginMsg").textContent=err.message}finally{$("loginBtn").disabled=false}}
+function logout(message){token="";session++;clearInterval(poller);endDrag();resetBoard();resetPrework();$("sidenav").classList.add("hidden");$("app").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginMsg").textContent=typeof message==="string"?message:"";$("userLabel").textContent="Belum login";$("connection").textContent="Belum terhubung"}
 function resetBoard(){people=[];events=[];breaks=[];loadedKey="";lastSig="";selectedId=null;saving.clear();hideError();render()}
 const expired=e=>/sesi/i.test(e.message);
 
@@ -248,12 +295,36 @@ function shareWhatsApp(){if(canReport())window.open("https://wa.me/?text="+encod
 async function copyReport(){if(!canReport())return;try{await navigator.clipboard.writeText(reportText());toast("Teks laporan disalin.")}catch(e){toast("Browser menolak menyalin. Gunakan tombol WhatsApp.")}}
 function exportReport(){if(!canReport())return;const rows=[["Tanggal",$("workDate").value],["Shift",$("shift").value],[],["Kelompok","Ops ID","Nama","Status","Keterangan"]];people.forEach(p=>rows.push([p.currentGroup===UNASSIGNED?"Belum Dialokasikan":p.currentGroup,p.employeeId,p.name,p.currentGroup===ABSENT_GROUP?"Tidak Hadir":p.currentGroup===UNASSIGNED?"Belum Dialokasikan":"Hadir",p.absenceReason||""]));const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=`EHA-Report-${$("workDate").value}-Shift${$("shift").value}.csv`;a.click();URL.revokeObjectURL(a.href)}
 
-buildZones();render();
-$("loginPanel").addEventListener("submit",login);$("logoutBtn").onclick=()=>logout();$("reloadBtn").onclick=loadBoard;
+/* ===== Menu & Cek Prework ===== */
+function poll(){if(document.hidden)return;if(page==="alokasi"){if(!loading&&!pending&&!drag)loadBoard()}else if(!pwLoading&&Date.now()-pwAt>=30000)loadPrework()}
+function loadPage(){return page==="alokasi"?loadBoard():loadPrework()}
+function showPage(name){page=name;endDrag();selectedId=null;hideError();overdueShown="";$("pagePrework").classList.toggle("hidden",name!=="prework");$("pageAlokasi").classList.toggle("hidden",name!=="alokasi");document.querySelectorAll("#sidenav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));render();renderPrework();loadPage()}
+function resetPrework(){pwPeople=[];pwKey="";pwSeq++;pwLoading=false;pwAt=0;$("pwSync").textContent="Menunggu data";renderPrework()}
+async function loadPrework(){if(!token)return;const c=ctx(),key=keyOf(c),seq=++pwSeq,ses=session;pwLoading=true;$("pwSync").textContent="Memuat...";renderPrework();
+try{const r=await api("getPrework",c);if(seq!==pwSeq||ses!==session||key!==keyOf(ctx()))return;pwPeople=r.people;pwKey=key;$("pwSync").textContent="Sinkron "+new Date().toLocaleTimeString("id-ID");$("connection").textContent="Online";hideError()}
+catch(e){if(seq!==pwSeq||ses!==session)return;if(expired(e))return logout(e.message);showError(e.message);$("connection").textContent="Gangguan API";$("pwSync").textContent="Gagal sinkron"}
+finally{if(seq===pwSeq){pwLoading=false;pwAt=Date.now();renderPrework()}}}
+// Belum prework tampil paling atas
+function pwVisible(){return pwPeople.filter(p=>matches(p)&&(pwFilter==="all"||(pwFilter==="done")===!!p.prework)).sort((a,b)=>!!a.prework-!!b.prework||a.name.localeCompare(b.name,"id"))}
+function renderPrework(){const done=pwPeople.filter(p=>p.prework).length,total=pwPeople.length;$("pwTotal").textContent=total;$("pwDone").textContent=done;$("pwNot").textContent=total-done;$("pwPct").textContent=(total?Math.floor(done/total*100):0)+"%";
+ const rows=pwVisible();$("pwRows").innerHTML=rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.employeeId)}</td><td>${esc(p.prework||"—")}</td><td><span class="badge ${p.prework?"done":"belum"}">${p.prework?"Done":"Belum"}</span></td></tr>`).join("")||`<tr><td colspan="4" class="sub">${pwLoading&&!pwKey?"Memuat data...":!pwKey?"Data belum termuat.":!total?"Tidak ada karyawan terjadwal pada tanggal dan shift ini.":"Tidak ada data yang cocok dengan filter."}</td></tr>`}
+function canPrework(){if(pwVisible().length&&pwKey===keyOf(ctx()))return true;toast("Tidak ada data prework untuk dibagikan.");return false}
+function sharePrework(){if(!canPrework())return;const[y,m,d]=$("workDate").value.split("-"),done=pwPeople.filter(p=>p.prework).length,rows=pwVisible();
+ const out=["*CEK PREWORK SHIFT*","Tamalanrea DC",`Tanggal: ${d}/${m}/${y}`,$("shift").selectedOptions[0].textContent,"",`Total terjadwal: ${pwPeople.length}`,`Sudah Prework: ${done}`,`Belum Prework: ${pwPeople.length-done}`];
+ [["Belum Prework",rows.filter(p=>!p.prework)],["Sudah Prework",rows.filter(p=>p.prework)]].forEach(([t,ps])=>{if(!ps.length)return;out.push("",`*${t}* (${ps.length})`);ps.forEach((p,i)=>out.push(`${i+1}. ${p.name} - ${p.employeeId}`+(p.prework?` (${p.prework.split(" ")[1]})`:"")))});
+ window.open("https://wa.me/?text="+encodeURIComponent(out.join("\n")),"_blank","noopener")}
+function exportPrework(){if(!canPrework())return;downloadCsv([["Tanggal",$("workDate").value],["Shift",$("shift").value],[],["Nama","OpsID","Timestamp Prework","Keterangan"],...pwVisible().map(p=>[p.name,p.employeeId,p.prework,p.prework?"Done":"Belum"])],`Prework-${$("workDate").value}-Shift${$("shift").value}.csv`)}
+function downloadCsv(rows,name){const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+
+buildZones();render();renderPrework();
+$("loginPanel").addEventListener("submit",login);$("logoutBtn").onclick=()=>logout();$("reloadBtn").onclick=loadPage;
+$("pwWa").onclick=sharePrework;$("pwCsv").onclick=exportPrework;
+document.querySelectorAll("#sidenav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{pwFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));renderPrework()});
 $("waBtn").onclick=shareWhatsApp;$("copyBtn").onclick=copyReport;$("csvBtn").onclick=exportReport;
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-["workDate","shift"].forEach(i=>$(i).addEventListener("change",()=>{resetBoard();loadBoard()}));
-$("search").addEventListener("input",render);
+["workDate","shift"].forEach(i=>$(i).addEventListener("change",()=>{resetBoard();resetPrework();loadPage()}));
+$("search").addEventListener("input",()=>{render();renderPrework()});
 setInterval(tick,1000);
 </script>
 </body></html>
