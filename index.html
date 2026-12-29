@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>EHA Workgroup Monitoring</title>
+<title>EHA MP Monitoring</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#f8f9fa;--panel:#fff;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--blue-soft:#e8f0fe;--red:#d93025;--amber:#b06000;--shadow:0 1px 2px #3c40434d,0 1px 3px 1px #3c404326}
@@ -126,7 +126,7 @@ table.prod{max-width:420px}table.prod td:last-child{text-align:right;font-weight
 </style>
 </head>
 <body>
-<header><div class="brand">EHA Workgroup Monitoring<small>Tamalanrea Distribution Center</small></div><div class="headright"><button type="button" id="notifBtn" class="outline hidden">Aktifkan notifikasi</button><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
+<header><div class="brand">EHA MP Monitoring<small>Tamalanrea DC</small></div><div class="headright"><button type="button" id="notifBtn" class="outline hidden">Aktifkan notifikasi</button><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
 <div class="shell">
 <nav id="sidenav" class="hidden" aria-label="Menu utama">
 <button type="button" data-page="prework" class="active"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/></svg>Cek Prework Shift</button>
@@ -134,7 +134,7 @@ table.prod{max-width:420px}table.prod td:last-child{text-align:right;font-weight
 </nav>
 <main>
 <form id="loginPanel">
-<h2>Login Operasional</h2><p class="sub">Masuk menggunakan akun yang dibuat oleh Owner di tab USERS.</p>
+<h2>Login Operasional</h2><p class="sub">Masuk menggunakan akun yang dibuat oleh Owner</p>
 <label for="username">Username</label><input id="username" autocomplete="username" placeholder="contoh: admin">
 <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN akun">
 <button id="loginBtn">Masuk</button><div id="loginMsg" class="sub" style="margin-top:10px"></div>
