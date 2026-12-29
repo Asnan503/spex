@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>EHA MP Monitoring</title>
+<title>EHA Workgroup Monitoring</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#f8f9fa;--panel:#fff;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--blue-soft:#e8f0fe;--red:#d93025;--amber:#b06000;--shadow:0 1px 2px #3c40434d,0 1px 3px 1px #3c404326}
@@ -112,6 +112,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 #pwTableWrap th{position:sticky;top:0;background:#fff;box-shadow:0 1px 0 var(--line)}
 #pwRows select{margin-left:8px;padding:3px 6px;font-size:12px}
 @media(max-width:760px){#pwRows select{display:block;margin:3px 0 0;padding:2px;font-size:11px;width:92px}}
+table.prod{max-width:420px}table.prod td:last-child{text-align:right;font-weight:700}
 .badge{display:inline-block;border-radius:12px;padding:2px 12px;font-weight:500}.badge.done{background:#e6f4ea;color:#137333}.badge.belum{background:#fce8e6;color:#a50e0e}
 @media(max-width:760px){
  .shell{flex-direction:column}
@@ -123,7 +124,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<header><div class="brand">EHA MP Monitoring<small>Tamalanrea DC</small></div><div class="headright"><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
+<header><div class="brand">EHA Workgroup Monitoring<small>Tamalanrea Distribution Center</small></div><div class="headright"><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
 <div class="shell">
 <nav id="sidenav" class="hidden" aria-label="Menu utama">
 <button type="button" data-page="prework" class="active"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/></svg>Cek Prework Shift</button>
@@ -139,7 +140,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <div id="app" class="hidden">
 <div class="toolbar">
 <input type="date" id="workDate" aria-label="Tanggal schedule">
-<select id="shift" aria-label="Shift"><option value="1">Shift 1 · 08.00–17.00</option><option value="2">Shift 2 · 15.00–00.00</option><option value="3">Shift 3 · 23.00–08.00</option></select>
+<select id="shift" aria-label="Shift"><option value="1">Shift 1 · 08.00–17.00</option><option value="M">Shift Middle · 12.00–21.00</option><option value="2">Shift 2 · 15.00–00.00</option><option value="3">Shift 3 · 23.00–08.00</option></select>
 <input id="search" placeholder="Cari nama / Ops ID...">
 <button id="reloadBtn" type="button">Muat</button><button id="logoutBtn" type="button" class="text">Keluar</button>
 </div>
@@ -172,6 +173,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <section id="reportTab" class="card hidden"><div class="panel">
 <div class="actions"><button id="waBtn" class="wa" type="button">Bagikan ke WhatsApp</button><button id="copyBtn" class="outline" type="button">Salin teks</button><button id="csvBtn" class="outline" type="button">Unduh CSV</button></div>
 <table><thead><tr><th>Kelompok</th><th>Jumlah</th><th>Nama</th></tr></thead><tbody id="reportRows"></tbody></table>
+<h3>Laporan Produktivity Shift</h3><table class="prod"><tbody id="prodRows"></tbody></table>
 <h3>Ringkasan Istirahat</h3><table><thead><tr><th>Nama</th><th>Kelompok asal</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Status</th></tr></thead><tbody id="breakRows"></tbody></table>
 </div></section>
 <section id="historyTab" class="card hidden"><div class="panel"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Karyawan</th><th>Aksi</th><th>Dari</th><th>Ke</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
@@ -195,6 +197,7 @@ let drag=null,selectedId=null,suppressClick=false,dirty=false,lastSig="",toastTi
 const saving=new Map();
 let page="prework",pwPeople=[],pwKey="",pwSeq=0,pwLoading=false,pwFilter="all",pwAt=0,pwVer=0,pwPending=0,pwQueue=Promise.resolve(),pwHtml="";
 const isDone=p=>!!p.done;
+let wasMiddle=false;
 
 function jsonp(params,ms=30000){return new Promise((resolve,reject)=>{const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);const s=document.createElement("script");const timer=setTimeout(()=>{cleanup();reject(new Error("Server terlalu lama merespons (lebih dari "+ms/1000+" detik). Coba tekan Muat lagi."))},ms);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();d.ok?resolve(d):reject(new Error(d.error||"API error"))};s.onerror=()=>{cleanup();reject(new Error("Gagal menghubungi Apps Script"))};params.callback=cb;s.src=API_URL+"?"+new URLSearchParams(params).toString();document.body.appendChild(s)})}
 const api=(action,data={})=>jsonp({action,token,...data},action==="getPrework"?90000:30000);
@@ -214,7 +217,7 @@ function logout(message){token="";session++;clearInterval(poller);endDrag();rese
 function resetBoard(){people=[];events=[];breaks=[];loadedKey="";lastSig="";selectedId=null;saving.clear();hideError();render()}
 const expired=e=>/sesi/i.test(e.message);
 
-async function loadBoard(){if(!token)return;const c=ctx(),key=keyOf(c),seq=++loadSeq,ver=moveVersion,ses=session;loading=true;$("syncText").textContent="Memuat...";
+async function loadBoard(){if(!token||$("shift").value==="M")return;const c=ctx(),key=keyOf(c),seq=++loadSeq,ver=moveVersion,ses=session;loading=true;$("syncText").textContent="Memuat...";
 try{const r=await api("getBoard",c);if(seq!==loadSeq||ses!==session||key!==keyOf(ctx()))return;
  // jangan timpa perpindahan yang belum tersimpan dengan data lama
  if(loadedKey===key&&(pending||ver!==moveVersion))return;
@@ -286,11 +289,16 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){endDrag();if(select
 /* ===== Laporan ===== */
 function showTab(tab){["work","report","history"].forEach(x=>$(x+"Tab").classList.toggle("hidden",x!==tab));document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="report")renderReport();if(tab==="history")renderHistory()}
 function reportGroups(){return [...GROUPS.map(g=>[g,people.filter(p=>p.currentGroup===g)]),["Istirahat",people.filter(p=>p.currentGroup===BREAK_GROUP)],...REASONS.map(r=>["Tidak Hadir - "+r,people.filter(p=>p.currentGroup===ABSENT_GROUP&&p.absenceReason===r)]),["Belum Dialokasikan",people.filter(p=>p.currentGroup===UNASSIGNED)]]}
-function renderReport(){$("reportRows").innerHTML=reportGroups().map(([g,ps])=>`<tr><td>${esc(g)}</td><td>${ps.length}</td><td>${ps.map(p=>esc(p.name)).join(", ")||"—"}</td></tr>`).join("");
+const PROD_TARGET_PER_MP=70,PROD_EXCLUDED=["Admin EHA","Shift Lead"];
+const ACT_PROD_SHIFT=null; // dikosongkan dulu; nanti diisi dari field tambahan
+function productivity(){const mp=people.filter(p=>{const g=p.currentGroup===BREAK_GROUP?p.originGroup:p.currentGroup;return GROUPS.includes(g)&&!PROD_EXCLUDED.includes(g)}).length;
+ const target=mp*PROD_TARGET_PER_MP,act=ACT_PROD_SHIFT,num=v=>v.toLocaleString("id-ID",{maximumFractionDigits:1});
+ return [["Total Prod MP Shift",num(mp)],["Target Prod Shift",num(target)],["Act Prod Shift",act===null?"-":num(act)],["Act Prod MP",act===null||!mp?"-":num(act/mp)],["% Prod Shift",act===null||!target?"-":num(act/target*100)+"%"]]}
+function renderReport(){$("prodRows").innerHTML=productivity().map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("");$("reportRows").innerHTML=reportGroups().map(([g,ps])=>`<tr><td>${esc(g)}</td><td>${ps.length}</td><td>${ps.map(p=>esc(p.name)).join(", ")||"—"}</td></tr>`).join("");
  $("breakRows").innerHTML=breaks.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.originGroup)}</td><td>${dateTime(b.start)}</td><td>${b.end?dateTime(b.end):"—"}</td><td>${b.end?esc(b.durationMinutes)+" menit":Math.floor(since(b.start)/60000)+" menit (berjalan)"}</td><td>${b.end?(Number(b.durationMinutes)>60?"Selesai, lewat batas":"Selesai"):(since(b.start)>=LIMIT_MS?"Overdue":"Istirahat")}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada data istirahat</td></tr>'}
 function renderHistory(){$("historyRows").innerHTML=events.map(e=>`<tr><td>${dateTime(e.time)}</td><td>${esc(e.user)}</td><td>${esc(e.name)}</td><td>${esc(e.action)}</td><td>${esc(e.from||"—")}</td><td>${esc(e.to||"—")}${e.reason?" ("+esc(e.reason)+")":""}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada aktivitas</td></tr>'}
 function reportText(){const[y,m,d]=$("workDate").value.split("-");const n=g=>people.filter(p=>p.currentGroup===g).length;
- const out=["*LAPORAN SHIFT EHA*","Tamalanrea DC",`Tanggal: ${d}/${m}/${y}`,$("shift").selectedOptions[0].textContent,"",`Terjadwal: ${people.length}`,`Hadir: ${people.length-n(ABSENT_GROUP)-n(UNASSIGNED)}`,`Tidak hadir: ${n(ABSENT_GROUP)}`,`Istirahat: ${n(BREAK_GROUP)}`,`Belum dialokasikan: ${n(UNASSIGNED)}`];
+ const out=["*LAPORAN SHIFT EHA*","Tamalanrea DC",`Tanggal: ${d}/${m}/${y}`,$("shift").selectedOptions[0].textContent,"",`Terjadwal: ${people.length}`,`Hadir: ${people.length-n(ABSENT_GROUP)-n(UNASSIGNED)}`,`Tidak hadir: ${n(ABSENT_GROUP)}`,`Istirahat: ${n(BREAK_GROUP)}`,`Belum dialokasikan: ${n(UNASSIGNED)}`,"","*Laporan Produktivity Shift*",...productivity().map(([k,v])=>`${k}: ${v}`)];
  reportGroups().forEach(([g,ps])=>{if(!ps.length)return;out.push("",`*${g}* (${ps.length})`);ps.forEach((p,i)=>out.push(`${i+1}. ${p.name}`+(p.currentGroup===BREAK_GROUP?` (${p.originGroup||"—"}, ${Math.floor(since(p.breakStart)/60000)} mnt)`:"")))});
  out.push("",`_Dibuat ${new Date().toLocaleString("id-ID")} oleh ${username}_`);return out.join("\n")}
 function canReport(){if(people.length&&loadedKey===keyOf(ctx()))return true;toast("Data jadwal belum termuat.");return false}
@@ -302,7 +310,11 @@ function exportReport(){if(!canReport())return;const rows=[["Tanggal",$("workDat
 function poll(){if(document.hidden)return;if(page==="alokasi"){if(!loading&&!pending&&!drag)loadBoard()}else if(!pwLoading&&!pwPending&&!choosing()&&Date.now()-pwAt>=30000)loadPrework()}
 const choosing=()=>document.activeElement&&document.activeElement.matches("#pwRows select");
 function loadPage(){return page==="alokasi"?loadBoard():loadPrework()}
-function showPage(name){page=name;endDrag();selectedId=null;hideError();overdueShown="";$("pagePrework").classList.toggle("hidden",name!=="prework");$("pageAlokasi").classList.toggle("hidden",name!=="alokasi");document.querySelectorAll("#sidenav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));render();renderPrework();loadPage()}
+// Shift Middle hanya untuk Prework; di Alokasi MP karyawannya ada di Shift 2.
+function syncShift(name){const s=$("shift"),m=s.querySelector('[value="M"]'),before=s.value;m.hidden=m.disabled=name==="alokasi";
+ if(name==="alokasi"){wasMiddle=before==="M";if(wasMiddle)s.value="2"}else if(wasMiddle){if(before==="2")s.value="M";wasMiddle=false}
+ if(s.value!==before){resetBoard();resetPrework()}}
+function showPage(name){syncShift(name);page=name;endDrag();selectedId=null;hideError();overdueShown="";$("pagePrework").classList.toggle("hidden",name!=="prework");$("pageAlokasi").classList.toggle("hidden",name!=="alokasi");document.querySelectorAll("#sidenav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));render();renderPrework();loadPage()}
 function resetPrework(){if(choosing())document.activeElement.blur();pwPeople=[];pwKey="";pwSeq++;pwLoading=false;pwAt=0;$("pwSync").textContent="Menunggu data";renderPrework()}
 async function loadPrework(){if(!token)return;const c=ctx(),key=keyOf(c),seq=++pwSeq,ses=session,ver=pwVer;pwLoading=true;$("pwSync").textContent="Memuat...";renderPrework();
 try{const r=await api("getPrework",c);if(seq!==pwSeq||ses!==session||key!==keyOf(ctx()))return;
@@ -340,7 +352,7 @@ document.querySelectorAll("#sidenav button").forEach(b=>b.onclick=()=>showPage(b
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{pwFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));renderPrework()});
 $("waBtn").onclick=shareWhatsApp;$("copyBtn").onclick=copyReport;$("csvBtn").onclick=exportReport;
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-["workDate","shift"].forEach(i=>$(i).addEventListener("change",()=>{resetBoard();resetPrework();loadPage()}));
+["workDate","shift"].forEach(i=>$(i).addEventListener("change",()=>{if(i==="shift")wasMiddle=false;resetBoard();resetPrework();loadPage()}));
 $("search").addEventListener("input",()=>{render();renderPrework()});
 setInterval(tick,1000);
 </script>
