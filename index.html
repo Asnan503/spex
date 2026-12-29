@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>EHA MP Monitoring</title>
+<title>EHA Workgroup Monitoring</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#f8f9fa;--panel:#fff;--ink:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--blue-soft:#e8f0fe;--red:#d93025;--amber:#b06000;--shadow:0 1px 2px #3c40434d,0 1px 3px 1px #3c404326}
@@ -124,7 +124,7 @@ table.prod{max-width:420px}table.prod td:last-child{text-align:right;font-weight
 </style>
 </head>
 <body>
-<header><div class="brand">EHA MP Monitoring<small>Tamalanrea DC</small></div><div class="headright"><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
+<header><div class="brand">EHA Workgroup Monitoring<small>Tamalanrea Distribution Center</small></div><div class="headright"><span class="pill" id="connection">Belum terhubung</span><span class="pill" id="userLabel">Belum login</span></div></header>
 <div class="shell">
 <nav id="sidenav" class="hidden" aria-label="Menu utama">
 <button type="button" data-page="prework" class="active"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/></svg>Cek Prework Shift</button>
@@ -132,7 +132,7 @@ table.prod{max-width:420px}table.prod td:last-child{text-align:right;font-weight
 </nav>
 <main>
 <form id="loginPanel">
-<h2>Login Operasional</h2><p class="sub">Masuk menggunakan akun yang dibuat oleh Owner</p>
+<h2>Login Operasional</h2><p class="sub">Masuk menggunakan akun yang dibuat oleh Owner di tab USERS.</p>
 <label for="username">Username</label><input id="username" autocomplete="username" placeholder="contoh: admin">
 <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN akun">
 <button id="loginBtn">Masuk</button><div id="loginMsg" class="sub" style="margin-top:10px"></div>
@@ -293,13 +293,14 @@ const PROD_TARGET_PER_MP=70,PROD_EXCLUDED=["Admin EHA","Shift Lead"];
 const ACT_PROD_SHIFT=null; // dikosongkan dulu; nanti diisi dari field tambahan
 function productivity(){const mp=people.filter(p=>{const g=p.currentGroup===BREAK_GROUP?p.originGroup:p.currentGroup;return GROUPS.includes(g)&&!PROD_EXCLUDED.includes(g)}).length;
  const target=mp*PROD_TARGET_PER_MP,act=ACT_PROD_SHIFT,num=v=>v.toLocaleString("id-ID",{maximumFractionDigits:1});
- return [["Total Prod MP Shift",num(mp)],["Target Prod Shift",num(target)],["Act Prod Shift",act===null?"-":num(act)],["Act Prod MP",act===null||!mp?"-":num(act/mp)],["% Prod Shift",act===null||!target?"-":num(act/target*100)+"%"]]}
+ return [["Total Prod MP Shift",num(mp)],["Target Prod Shift",num(target)],["Act Prod Shift",act===null?"-":num(act)],["Act Prod perMP",act===null||!mp?"-":num(act/mp)],["% Prod Shift",act===null||!target?"-":num(act/target*100)+"%"]]}
 function renderReport(){$("prodRows").innerHTML=productivity().map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("");$("reportRows").innerHTML=reportGroups().map(([g,ps])=>`<tr><td>${esc(g)}</td><td>${ps.length}</td><td>${ps.map(p=>esc(p.name)).join(", ")||"—"}</td></tr>`).join("");
  $("breakRows").innerHTML=breaks.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.originGroup)}</td><td>${dateTime(b.start)}</td><td>${b.end?dateTime(b.end):"—"}</td><td>${b.end?esc(b.durationMinutes)+" menit":Math.floor(since(b.start)/60000)+" menit (berjalan)"}</td><td>${b.end?(Number(b.durationMinutes)>60?"Selesai, lewat batas":"Selesai"):(since(b.start)>=LIMIT_MS?"Overdue":"Istirahat")}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada data istirahat</td></tr>'}
 function renderHistory(){$("historyRows").innerHTML=events.map(e=>`<tr><td>${dateTime(e.time)}</td><td>${esc(e.user)}</td><td>${esc(e.name)}</td><td>${esc(e.action)}</td><td>${esc(e.from||"—")}</td><td>${esc(e.to||"—")}${e.reason?" ("+esc(e.reason)+")":""}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada aktivitas</td></tr>'}
 function reportText(){const[y,m,d]=$("workDate").value.split("-");const n=g=>people.filter(p=>p.currentGroup===g).length;
- const out=["*LAPORAN SHIFT EHA*","Tamalanrea DC",`Tanggal: ${d}/${m}/${y}`,$("shift").selectedOptions[0].textContent,"",`Terjadwal: ${people.length}`,`Hadir: ${people.length-n(ABSENT_GROUP)-n(UNASSIGNED)}`,`Tidak hadir: ${n(ABSENT_GROUP)}`,`Istirahat: ${n(BREAK_GROUP)}`,`Belum dialokasikan: ${n(UNASSIGNED)}`,"","*Laporan Produktivity Shift*",...productivity().map(([k,v])=>`${k}: ${v}`)];
+ const out=["*LAPORAN SHIFT EHA*","Tamalanrea DC",`Tanggal: ${d}/${m}/${y}`,$("shift").selectedOptions[0].textContent,"",`Terjadwal: ${people.length}`,`Hadir: ${people.length-n(ABSENT_GROUP)-n(UNASSIGNED)}`,`Tidak hadir: ${n(ABSENT_GROUP)}`,`Belum dialokasikan: ${n(UNASSIGNED)}`];
  reportGroups().forEach(([g,ps])=>{if(!ps.length)return;out.push("",`*${g}* (${ps.length})`);ps.forEach((p,i)=>out.push(`${i+1}. ${p.name}`+(p.currentGroup===BREAK_GROUP?` (${p.originGroup||"—"}, ${Math.floor(since(p.breakStart)/60000)} mnt)`:"")))});
+ out.push("","*Laporan Produktivity Shift*",...productivity().map(([k,v])=>`${k}: ${v}`));
  out.push("",`_Dibuat ${new Date().toLocaleString("id-ID")} oleh ${username}_`);return out.join("\n")}
 function canReport(){if(people.length&&loadedKey===keyOf(ctx()))return true;toast("Data jadwal belum termuat.");return false}
 function shareWhatsApp(){if(canReport())window.open("https://wa.me/?text="+encodeURIComponent(reportText()),"_blank","noopener")}
